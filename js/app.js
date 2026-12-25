@@ -100,16 +100,12 @@ function wire(t) {
 
 /* ---------- Sections and apps ---------- */
 const SECTIONS = [
-  { id: "overview", label: "Overview", icon: "home" },
-  { id: "work", label: "Case Studies", icon: "folder" },
-  { id: "screens", label: "Screens", icon: "photo" },
-  { id: "experience", label: "Experience", icon: "briefcase" },
-  { id: "skills", label: "Skills & Tools", icon: "gear" },
-  { id: "about", label: "About Me", icon: "person" },
-  { id: "contact", label: "Contact", icon: "mail" },
-  { id: "location", label: "Location", icon: "pin" }
+  { id: "work", label: "Work", icon: "folder" },
+  { id: "about", label: "About", icon: "person" },
+  { id: "contact", label: "Contact", icon: "mail" }
 ];
-const secById = id => SECTIONS.find(s => s.id === id);
+const OLD = { overview: "work", screens: "work", experience: "about", skills: "about", location: "about" };
+const secById = id => SECTIONS.find(s => s.id === (OLD[id] || id));
 const APPS = {
   finder: { name: "Portfolio", art: "portfolio" },
   messages: { name: "Messages", art: "messages" },
@@ -123,7 +119,7 @@ const APPS = {
   settings: { name: "Settings", art: "settings" },
   trash: { name: "Trash", art: "trash" }
 };
-const DOCK = ["finder", "messages", "mail", "photos", "notes", "maps", "intro", "links", "settings", "|", "resume", "trash"];
+const DOCK = ["finder", "mail", "notes", "settings", ...(P.media.introVideo ? ["intro"] : []), "|", "resume", "trash"];
 
 /* ---------- My Day (a small to-do list that ticks itself) ---------- */
 const DAY = [["case", "Open a case study"], ["spot", `Search with ${CMD}K`], ["msg", "Ask Samiksha a question"], ["hello", "Say hello"]];
@@ -183,7 +179,6 @@ function tick() {
   const now = new Date();
   $("#clock").textContent = now.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" }).replace(",", "") + "  " + now.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
   const pt = $(".mb-ph-time"); if (pt) pt.textContent = now.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }).replace(/\s?[AP]M/i, "");
-  if (!weather) renderWeather();
   $$("[data-livetime]").forEach(e => e.textContent = timeIn(P.person.timezone));
 }
 
@@ -193,13 +188,13 @@ let openMenuBtn = null;
 const MENUS = {
   system: () => [["About This Portfolio", "app:notes"], "-", ["Settings…", "app:settings", CMD + ","], "-", ["Restart…", "restart"]],
   app: () => [["About Samiksha", "go:about"], "-", ["Settings…", "app:settings", CMD + ","], "-", ["Hide Others", "win:hideothers", "", !front()], ["Show All", "win:all", "", !wins.size]],
-  file: () => [["New Finder Window", "app:finder"], ["New Message", "app:mail"], "-", ["Open Résumé", "app:resume"], ["Watch Intro", "app:intro"], "-", ["Close Window", "win:close", "", !front()]],
+  file: () => [["New Finder Window", "app:finder"], ["New Message", "app:mail"], "-", ["Open Résumé", "app:resume"], ...(P.media.introVideo ? [["Watch Intro", "app:intro"]] : []), "-", ["Close Window", "win:close", "", !front()]],
   edit: () => [["Copy Email Address", "copy:email"], ["Copy Link to This View", "copy:link"], "-", ["Find…", "spot", CMD + "K"]],
-  view: () => { const f = wins.get("finder"); const v = prefs.view; const vd = !f || f.sec !== "work"; return [["as Icons", "view:icons", "", vd, v === "icons"], ["as List", "view:list", "", vd, v === "list"], ["as Gallery", "view:gallery", "", vd, v === "gallery"], "-", ["Light Appearance", "theme:light", "", false, prefs.theme === "light"], ["Dark Appearance", "theme:dark", "", false, prefs.theme === "dark"], ["Match System", "theme:auto", "", false, prefs.theme === "auto"], "-", [prefs.widgets ? "Hide Widgets" : "Show Widgets", "widgets"]]; },
+  view: () => { const f = wins.get("finder"); const v = prefs.view; const vd = !f || f.sec !== "work"; return [["as Icons", "view:icons", "", vd, v === "icons"], ["as List", "view:list", "", vd, v === "list"], ["as Gallery", "view:gallery", "", vd, v === "gallery"], "-", ["Light Appearance", "theme:light", "", false, prefs.theme === "light"], ["Dark Appearance", "theme:dark", "", false, prefs.theme === "dark"], ["Match System", "theme:auto", "", false, prefs.theme === "auto"]]; },
   go: () => { const f = wins.get("finder"); return [["Back", "nav:-1", "", !f || f.idx <= 0], ["Forward", "nav:1", "", !f || f.idx >= f.hist.length - 1], "-", ...SECTIONS.map(s => [s.label, "go:" + s.id]), "-", { h: "Case studies" }, ...P.cases.map(c => [c.name, "case:" + c.id])]; },
   window: () => [["Minimise", "win:min", "", !front()], ["Zoom", "win:zoom", "", !front()], "-", ["Bring All to Front", "win:all", "", !wins.size], ...(wins.size ? ["-"] : []), ...[...wins.values()].map(w => [w.title, "focus:" + w.id, "", false, w === front()])],
   help: () => [["Search Portfolio", "spot", CMD + "K"], ["Keyboard Shortcuts", "app:notes:keys"], "-", ["Contact Samiksha", "go:contact"]],
-  clock: () => [{ h: "Clocks" }, ["Your time  " + new Date().toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }), "", "", true], ["Bengaluru  " + timeIn(P.person.timezone), "go:location"]]
+  clock: () => [{ h: "Clocks" }, ["Your time  " + new Date().toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }), "", "", true], ["Bengaluru  " + timeIn(P.person.timezone), "go:about"]]
 };
 function closeMenus() {
   menu.hidden = true; cc.hidden = true;
@@ -306,7 +301,7 @@ const wins = new Map(); let Z = 20, cascade = 0;
 const deskEl = $("#desktop"), winLayer = $("#windows");
 const area = () => ({ w: deskEl.clientWidth, h: deskEl.clientHeight - (isPhone() ? 0 : 84) });
 const tlHTML = `<div class="tl" role="group" aria-label="Window controls"><button class="c" aria-label="Close"><svg viewBox="0 0 8 8"><path d="M1.5 1.5l5 5M6.5 1.5l-5 5"/></svg></button><button class="m" aria-label="Minimise"><svg viewBox="0 0 8 8"><path d="M1.2 4h5.6" stroke="#995700"/></svg></button><button class="z" aria-label="Zoom"><svg viewBox="0 0 8 8"><path d="M1.5 5.8V1.5h4.3zM6.5 2.2v4.3H2.2z"/></svg></button></div>`;
-const phBack = `<button class="ph-back" data-close aria-label="Back to Home">${L("back")}Home</button>`;
+const phBack = `<button class="ph-back" data-close aria-label="Back">${L("back")}Back</button>`;
 
 function front() { let best = null; wins.forEach(w => { if (!w.min && (!best || +w.el.style.zIndex > +best.el.style.zIndex)) best = w; }); return best; }
 function focusWin(w, takeFocus) {
@@ -497,12 +492,9 @@ function bounce(app) {
 
 /* ============ Desktop: icons, selection, context menu ============ */
 const DESK = [
-  { id: "finder", label: "Portfolio", art: () => I.folder("#3a9bf5"), open: o => openFinder("overview", o) },
-  { id: "work", label: "Case Studies", art: () => I.folder("#3a9bf5"), open: o => openFinder("work", o) },
+  { id: "finder", label: "Portfolio", art: () => I.folder(), open: o => openFinder("work", o) },
   { id: "resume", label: "Résumé.pdf", art: () => I.pdf(), open: o => openApp("resume", null, o) },
-  { id: "fullbound", label: "Fullbound", thumb: "fullbound", open: o => openCase("fullbound", o) },
-  { id: "clientx", label: "ClientX", thumb: "clientx", open: o => openCase("clientx", o) },
-  { id: "intro", label: "Intro.mov", art: () => I.app("intro"), open: o => openApp("intro", null, o) }
+  ...(P.media.introVideo ? [{ id: "intro", label: "Intro.mov", art: () => I.app("intro"), open: o => openApp("intro", null, o) }] : [])
 ];
 function renderDesk() {
   const el = $("#desk-icons");
@@ -520,7 +512,7 @@ function renderDesk() {
   deskEl.addEventListener("contextmenu", e => {
     if (e.target.closest(".win,.dock,.widget")) return;
     e.preventDefault();
-    showMenu([["Open Portfolio", "go:overview"], ["New Message to Samiksha", "app:mail"], "-", ["Search…", "spot", CMD + "K"], "-", ["Light Appearance", "theme:light", "", false, prefs.theme === "light"], ["Dark Appearance", "theme:dark", "", false, prefs.theme === "dark"], ["Match System", "theme:auto", "", false, prefs.theme === "auto"], "-", [prefs.widgets ? "Hide Widgets" : "Show Widgets", "widgets"], ["Change Accent Colour…", "app:settings"]], e.clientX, e.clientY);
+    showMenu([["Open Portfolio", "go:work"], ["New Message to Samiksha", "app:mail"], "-", ["Search…", "spot", CMD + "K"], "-", ["Light Appearance", "theme:light", "", false, prefs.theme === "light"], ["Dark Appearance", "theme:dark", "", false, prefs.theme === "dark"], ["Match System", "theme:auto", "", false, prefs.theme === "auto"], "-", ["Change Accent Colour…", "app:settings"]], e.clientX, e.clientY);
   });
 }
 function selectDesk(b) { $$(".dicon").forEach(x => x.classList.toggle("sel", x === b)); }
@@ -540,31 +532,19 @@ function startLasso(e) {
   addEventListener("pointermove", mv); addEventListener("pointerup", up);
 }
 
-/* ---------- Phone home screen ---------- */
-function renderHome() {
-  const el = $("#home-apps");
-  const apps = ["finder", "photos", "notes", "maps", "intro", "resume", "links", "settings"];
-  el.innerHTML = `<button class="hw me" data-home="about">${portrait()}<span><b>${esc(P.person.name)}</b><br><small>${esc(P.person.role)} · Bengaluru</small></span></button>
-    <div class="hw weather" id="w-weather-ph"></div>` +
-    apps.map(k => `<button class="happ" data-home-app="${k}">${I.app(APPS[k].art)}<span>${esc(APPS[k].name)}</span></button>`).join("");
-  $$("[data-home-app]", el).forEach(b => b.onclick = () => openApp(b.dataset.homeApp));
-  $("[data-home=about]", el).onclick = () => openFinder("about");
-}
-
 /* ============ Finder ============ */
-function openFinder(sec = "overview", origin) {
-  if (!secById(sec)) sec = "overview";
+function openFinder(sec = "work", origin) {
+  sec = OLD[sec] || sec; if (!secById(sec)) sec = "work";
   const ex = wins.get("finder");
   if (ex) { if (ex.min) restore(ex); finderGo(sec); focusWin(ex, true); return ex; }
   return openWin("finder", {
-    title: "Samiksha’s Portfolio", appName: "Finder", dock: "finder", cls: "finder", w: 1100, h: 720,
-    route: () => wins.get("finder")?.sec || "overview",
+    title: "Portfolio", appName: "Finder", dock: "finder", cls: "finder", w: 1040, h: 700,
+    route: () => wins.get("finder")?.sec || "work",
     render(body, w) {
       w.hist = [sec]; w.idx = 0; w.sec = sec; w.sel = store.get("sel", P.cases[0].id);
       body.innerHTML = `
         <aside class="f-side" data-drag>${tlHTML}<nav aria-label="Portfolio sections">
-          <h6>Favourites</h6>${SECTIONS.map(s => `<button class="sb" data-sec="${s.id}">${L(s.icon)}<span>${esc(s.label)}</span>${s.id === "work" ? `<em>${P.cases.length}</em>` : ""}</button>`).join("")}
-          <h6>Tags</h6>${P.cases.map(c => `<button class="sb" data-tagcase="${c.id}"><i class="tag" style="--c:${c.colors.accent}"></i><span>${esc(c.name)}</span></button>`).join("")}
+          <h6>Samiksha</h6>${SECTIONS.map(s => `<button class="sb" data-sec="${s.id}">${L(s.icon)}<span>${esc(s.label)}</span>${s.id === "work" ? `<em>${P.cases.length}</em>` : ""}</button>`).join("")}
         </nav></aside>
         <div class="f-main">
           <div class="tb" data-drag>${phBack}
@@ -591,6 +571,7 @@ function openFinder(sec = "overview", origin) {
   }, origin);
 }
 function finderGo(sec) {
+  sec = OLD[sec] || sec;
   const w = wins.get("finder"); if (!w) return openFinder(sec);
   if (w.sec === sec) return renderSection(w);
   w.hist = w.hist.slice(0, w.idx + 1); w.hist.push(sec); w.idx = w.hist.length - 1; w.sec = sec;
@@ -630,75 +611,48 @@ function wireCommon(scope) {
 }
 
 /* ---------- Finder views ---------- */
-const card = (c, big) => `<button class="card${big ? " big" : ""}" style="${caseVars(c)}" data-open-case="${c.id}" aria-label="Open the ${esc(c.name)} case study">
-  <span class="cv">${coverImg(c)}</span>
-  <span class="meta"><b>${esc(c.name)}${c.year ? `<em>${esc(c.year)}</em>` : ""}</b><span>${esc(c.kind)}</span>${big ? `<p>${esc(c.tagline)}</p>` : ""}</span></button>`;
 const VIEWS = {
-  overview() {
-    const p = P.person, feat = ["fullbound", "clientx", "skit", "stagejoy", "sailtech", "continum"].map(caseById).filter(Boolean);
-    return [`<div class="view">
-      <div class="ov-hero">${portrait()}<div>
-        <h1 class="selectable">Hi, I’m ${esc(p.first)}.<span class="wave" aria-hidden="true"> 👋</span></h1>
-        <p class="ov-role">${esc(p.role)} · ${esc(p.city)}</p>
-        <p class="ov-intro selectable">${esc(p.headline)} ${esc(p.intro)}</p>
-        <div class="ov-actions"><span class="pill">${esc(p.availability)}</span></div>
-        <div class="ov-actions">
-          <button class="btn primary" data-app-open="mail">${L("mail")}Email me</button>
-          <button class="btn" data-app-open="resume">${L("doc")}Résumé</button>
-          <button class="btn" data-app-open="intro">${L("play")}Watch intro</button>
-        </div>
-      </div></div>
-      <div class="sec"><div class="sec-h"><h3>Featured work</h3><span class="linkbtn" role="button" tabindex="0" data-goto="work">See all ${P.cases.length} ›</span></div>
-        <div class="feat">${feat.map((c, i) => card(c, i < 2)).join("")}</div></div>
-      <div class="sec"><div class="sec-h"><h3>At a glance</h3></div>
-        <div class="stats">${P.stats.map(s => `<div class="stat"><strong>${esc(s.n)}</strong><span>${esc(s.label)}</span></div>`).join("")}</div>
-        <p style="margin-top:12px;color:var(--label2);font-size:12px">${esc(p.since)}</p></div>
-    </div>`, `${P.cases.length} case studies`];
-  },
   work(w) {
     const v = isPhone() && prefs.view === "gallery" ? "icons" : prefs.view;
     const sel = caseById(w.sel) || P.cases[0];
     let html;
-    if (v === "list") html = `<div class="lv-wrap"><table class="listview" role="grid" aria-label="Case studies"><thead><tr><th>Name</th><th>Kind</th><th>Year</th><th>Platform</th><th>Role</th></tr></thead><tbody>${P.cases.map(c => `<tr data-item="${c.id}" class="${c.id === sel.id ? "sel" : ""}" tabindex="-1" style="${caseVars(c)}"><td><span class="nm"><i>${coverImg(c)}</i>${esc(c.name)}</span></td><td class="mut">${esc(c.kind)}</td><td class="mut">${esc(c.year || "—")}</td><td class="mut">${esc(c.platform)}</td><td class="mut">${esc(c.role)}</td></tr>`).join("")}</tbody></table></div>`;
+    if (v === "list") html = `<div class="lv-wrap"><table class="listview" role="grid" aria-label="Projects"><thead><tr><th>Name</th><th>Kind</th><th>Year</th><th>Platform</th></tr></thead><tbody>${P.cases.map(c => `<tr data-item="${c.id}" class="${c.id === sel.id ? "sel" : ""}" tabindex="-1" style="${caseVars(c)}"><td><span class="nm"><i>${coverImg(c)}</i>${esc(c.name)}</span></td><td class="mut">${esc(c.kind)}</td><td class="mut">${esc(c.year || "—")}</td><td class="mut">${esc(c.platform)}</td></tr>`).join("")}</tbody></table></div>`;
     else if (v === "gallery") html = `<div class="gallery"><div class="gal-stage" style="${caseVars(sel)}"><div class="gal-main"><button class="frame" data-open-case="${sel.id}" aria-label="Open ${esc(sel.name)}">${coverImg(sel)}</button></div><div class="gal-strip">${P.cases.map(c => `<button data-item="${c.id}" class="${c.id === sel.id ? "sel" : ""}" style="${caseVars(c)}" aria-label="${esc(c.name)}">${coverImg(c)}</button>`).join("")}</div></div>
-      <div class="gal-info"><h3>${esc(sel.name)}</h3><p class="k">${esc(sel.kind)}</p><p>${esc(sel.summary)}</p><dl>${[["Role", sel.role], ["Client", sel.client], ["Platform", sel.platform], ["Year", sel.year], ["Duration", sel.duration]].filter(x => x[1]).map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl><button class="btn primary" data-open-case="${sel.id}">Open case study</button></div></div>`;
-    else html = `<div class="view"><div class="icons-grid" role="listbox" aria-label="Case studies">${P.cases.map(c => `<button class="icon-item${c.id === sel.id ? " sel" : ""}" data-item="${c.id}" role="option" aria-selected="${c.id === sel.id}" style="${caseVars(c)}"><span class="th">${coverImg(c)}</span><b>${esc(c.name)}</b><small>${esc(c.kind.split(" · ")[1] || c.kind)}</small></button>`).join("")}</div></div>`;
-    return [v === "gallery" ? `<div class="view flush" style="height:100%">${html}</div>` : html, `${P.cases.length} items · Double-click to open, Space to Quick Look`, (c) => {
+      <div class="gal-info"><h3>${esc(sel.name)}</h3><p class="k">${esc(sel.kind)}</p><p>${esc(sel.summary)}</p><dl>${[["Role", sel.role], ["Client", sel.client], ["Platform", sel.platform], ["Year", sel.year], ["Duration", sel.duration]].filter(x => x[1]).map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl><button class="btn" data-open-case="${sel.id}">Open</button></div></div>`;
+    else html = `<div class="view"><div class="icons-grid" role="listbox" aria-label="Projects">${P.cases.map(c => `<button class="icon-item${c.id === sel.id ? " sel" : ""}" data-item="${c.id}" role="option" aria-selected="${c.id === sel.id}" style="${caseVars(c)}"><span class="th">${coverImg(c)}</span><b>${esc(c.name)}</b><small>${esc(c.year || c.kind.split(" · ")[1] || "")}</small></button>`).join("")}</div></div>`;
+    return [v === "gallery" ? `<div class="view flush" style="height:100%">${html}</div>` : html, `${P.cases.length} items`, (c) => {
       $$("[data-item]", c).forEach(it => {
-        it.onclick = e => { selectItem(w, it.dataset.item); if (isPhone() || e.detail === 0 && it.tagName === "BUTTON" && v !== "gallery") openCase(it.dataset.item, it); };
+        it.onclick = e => { selectItem(w, it.dataset.item); if (isPhone() || (e.detail === 0 && v !== "gallery")) openCase(it.dataset.item, it); };
         it.ondblclick = () => openCase(it.dataset.item, it.querySelector("img,.th") || it);
       });
     }];
   },
-  screens() {
-    const groups = P.cases.filter(c => c.screens?.length);
-    const n = groups.reduce((a, c) => a + c.screens.length + (c.hero?.img ? 1 : 0), 0);
-    return [`<div class="view">${groups.map(c => `<div class="ph-group"><h3><i style="--c:${c.colors.accent}"></i>${esc(c.name)} <small>${esc(c.kind)}</small></h3><div class="ph-grid">${allShots(c).map((s, i) => `<button class="ph" data-lb="${c.id}:${i}" aria-label="View ${esc(s.title)} larger">${s.hero ? `<img src="${esc(c.hero.img)}" alt="${esc(c.name + ": " + s.title)}" loading="lazy">` : shotImg(c, s)}</button>`).join("")}</div></div>`).join("")}</div>`, `${n} screens`];
-  },
-  experience() {
-    const e = P.education;
-    return [`<div class="view"><div class="view-h"><div><h2>Experience</h2><p>${esc(P.person.since)}</p></div><button class="btn" data-app-open="resume">${L("doc")}Open résumé</button></div>
-      <div class="tline">${P.experience.map((j, i) => `<article class="job" style="--a:${i ? "#0d3a29" : "#1d1d1f"};--b:${i ? "#2fae7a" : "#ff453a"}"><span class="logo" aria-hidden="true">${esc(j.org[0])}</span><div class="selectable"><h4>${esc(j.role)}, ${esc(j.org)}</h4><p class="when">${esc(j.when)}</p>${j.detail ? `<p class="det">${esc(j.detail)}</p>` : ""}<ul>${j.points.map(p => `<li>${esc(p)}</li>`).join("")}</ul></div></article>`).join("")}
-      <article class="job" style="--a:#2b4c9b;--b:#6d8cf0"><span class="logo" aria-hidden="true">${L("cap")}</span><div class="selectable"><h4>${esc(e.degree)}</h4><p class="when">${esc(e.school)} · ${esc(e.when)}</p><p class="det">${esc(e.grade)}</p></div></article></div></div>`, `${P.experience.length} roles · 1 degree`];
-  },
-  skills() {
-    return [`<div class="view"><div class="view-h"><div><h2>Skills & Tools</h2><p>How I work, and what I work with.</p></div></div>
-      <div class="sk-grid">${P.skills.map(g => `<div class="sk"><h4>${esc(g.group)}</h4><div class="chips">${g.items.map(i => `<span class="chip">${esc(i)}</span>`).join("")}</div></div>`).join("")}</div>
-      <div class="sec"><div class="sec-h"><h3>Tools</h3></div><div class="tools">${P.tools.map(t => `<div class="tool"><i style="--c:${t.color}" aria-hidden="true">${esc(t.short || t.name[0])}</i><span><b>${esc(t.name)}</b><small>${esc(t.use)}</small></span></div>`).join("")}</div></div>
-      <div class="sec"><div class="sec-h"><h3>Process</h3></div><ol class="proc">${P.process.map(p => `<li>${esc(p)}</li>`).join("")}</ol></div></div>`, `${P.skills.reduce((a, g) => a + g.items.length, 0)} skills · ${P.tools.length} tools`];
-  },
   about() {
-    const p = P.person, e = P.education;
-    return [`<div class="view"><div class="about"><div><div style="display:flex;gap:18px;align-items:center;margin-bottom:20px">${portrait()}<div><h2 style="font:700 26px/1.1 var(--font-d);letter-spacing:-.025em">${esc(p.name)}</h2><p style="color:var(--label2);margin-top:4px">${esc(p.role)}</p></div></div>
-      <div class="prose">${p.about.map(t => `<p>${esc(t)}</p>`).join("")}</div>
-      <div class="sec"><div class="sec-h"><h3>Find me online</h3></div>${linksHTML()}</div></div>
-      <dl class="facts">${[["Based in", p.city], ["Local time", `<span data-livetime>${esc(timeIn(p.timezone))}</span>`], ["Open to", p.availability.replace(/^Open to /, "")], ["Studied", `${esc(e.degree)}, ${esc(e.when)}`], ["Email", `<a href="mailto:${esc(p.email)}">${esc(p.email)}</a>`]].map(([k, v]) => `<div><dt>${k}</dt><dd>${/^</.test(v) || k === "Studied" ? v : esc(v)}</dd></div>`).join("")}</dl></div></div>`, ""];
+    const p = P.person, e = P.education, m = P.media;
+    return [`<article class="doc">
+      ${m.portrait ? `<img class="doc-portrait" src="${esc(m.portrait)}" alt="Portrait of ${esc(p.name)}">` : ""}
+      <h1>${esc(p.name)}</h1><p class="tag">${esc(p.role)}, ${esc(p.city)}</p>
+      <p class="lede">${esc(p.intro)}</p>
+      ${p.about.map(t => `<p>${esc(t)}</p>`).join("")}
+      <p>${esc(p.availability)}. <a href="mailto:${esc(p.email)}">${esc(p.email)}</a></p>
+      <h2>Experience</h2>
+      <table class="cv"><tbody>${P.experience.map(j => `<tr><th scope="row">${esc(j.when)}</th><td><b>${esc(j.role)}, ${esc(j.org)}</b>${j.detail ? `<p>${esc(j.detail)}</p>` : ""}${j.points.map(x => `<p>${esc(x)}</p>`).join("")}</td></tr>`).join("")}
+        <tr><th scope="row">${esc(e.when)}</th><td><b>${esc(e.degree)}</b><p>${esc(e.school)}. ${esc(e.grade)}.</p></td></tr></tbody></table>
+      <h2>Skills</h2>
+      <table class="cv"><tbody>${P.skills.map(g => `<tr><th scope="row">${esc(g.group)}</th><td>${g.items.map(esc).join(", ")}</td></tr>`).join("")}
+        <tr><th scope="row">Tools</th><td>${P.tools.map(t => esc(t.name)).join(", ")}</td></tr>
+        <tr><th scope="row">Process</th><td>${P.process.map(esc).join(", ")}</td></tr></tbody></table>
+      <h2>Elsewhere</h2>
+      <table class="cv"><tbody>${P.person.links.map(l => `<tr><th scope="row">${esc(l.label)}</th><td><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.url.replace(/^https?:\/\/(www\.)?/, ""))}</a></td></tr>`).join("")}</tbody></table>
+      ${draftOn && !m.portrait ? `<p class="draftline">Draft. Portrait, résumé PDF and intro video still to add.</p>` : ""}
+    </article>`, ""];
   },
   contact() {
-    return [`<div class="view"><div class="view-h"><div><h2>Say hello</h2><p>Email or LinkedIn work best.</p></div><button class="btn" data-copy-email>${L("copy")}Copy email</button></div>${composeHTML()}<div class="sec"><div class="sec-h"><h3>Elsewhere</h3></div>${linksHTML()}</div></div>`, "", c => wireCompose(c)];
-  },
-  location() {
-    return [`<div class="view" style="height:100%;min-height:440px">${mapHTML()}</div>`, P.person.city];
+    return [`<article class="doc"><h1>Contact</h1><p class="tag">Email or LinkedIn work best.</p>
+      <p class="lede"><a href="mailto:${esc(P.person.email)}">${esc(P.person.email)}</a></p>
+      <p><button class="btn" data-copy-email>${L("copy")}Copy email address</button></p>
+      <h2>Write here</h2>${composeHTML()}
+      <h2>Elsewhere</h2><table class="cv"><tbody>${P.person.links.map(l => `<tr><th scope="row">${esc(l.label)}</th><td><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.url.replace(/^https?:\/\/(www\.)?/, ""))}</a></td></tr>`).join("")}</tbody></table></article>`, "", c => wireCompose(c)];
   }
 };
 function selectItem(w, id) {
@@ -726,121 +680,112 @@ function wireCompose(scope) {
     location.href = `mailto:${P.person.email}?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(text)}`;
   });
 }
-function mapHTML() {
-  const roads = ["M-20 220 C160 200 260 260 420 230 S700 160 980 200", "M120 -20 C140 160 220 260 260 420 S340 600 360 700", "M520 -20 C540 140 600 220 640 320 S700 520 760 700", "M-20 420 C200 380 360 430 520 400 S820 330 980 360", "M300 60 C420 120 560 120 700 60"];
-  const parks = [[90, 300, 90, 60], [700, 420, 120, 80], [420, 90, 70, 50], [250, 500, 110, 70]];
-  return `<div class="map" role="img" aria-label="Map of Bengaluru with a pin on Samiksha’s city"><svg class="mapart" viewBox="0 0 960 620" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    ${parks.map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="26" fill="var(--park,#c8e6b4)"/>`).join("")}
-    <path d="M600 520 q40-30 80-10 t70 30 q-30 40-90 30 t-60-50z" fill="#a9d4f5"/><path d="M150 120 q30-20 60 0 t40 30 q-40 30-70 10z" fill="#a9d4f5"/>
-    ${roads.map((d, i) => `<path d="${d}" fill="none" stroke="#fff" stroke-width="${i < 2 ? 14 : 9}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${i < 2 ? "#ffd479" : "#f3f3f3"}" stroke-width="${i < 2 ? 9 : 5}" stroke-linecap="round"/>`).join("")}
-    <text x="600" y="190" font-family="-apple-system,Inter,sans-serif" font-size="13" font-weight="600" fill="#8a8f98">INDIRANAGAR</text><text x="260" y="350" font-family="-apple-system,Inter,sans-serif" font-size="13" font-weight="600" fill="#8a8f98">JAYANAGAR</text><text x="300" y="80" font-family="-apple-system,Inter,sans-serif" font-size="13" font-weight="600" fill="#8a8f98">MALLESHWARAM</text></svg>
-    <span class="map-pulse"></span><span class="map-pin"><i><b>${esc(P.person.initials)}</b></i></span>
-    <div class="map-card"><b>Bengaluru, India</b><p>${esc(P.person.availability)}</p><p class="t" data-livetime>${esc(timeIn(P.person.timezone))}</p><p>India Standard Time (UTC+5:30)</p></div></div>`;
-}
 
-/* ============ Case study windows ============ */
+/* ============ Case study windows: each project as its own document ============ */
 const isApp = c => /^Product/.test(c.kind);
-const host = c => c.live ? c.live.replace(/^https?:\/\//, "").replace(/\/$/, "") : c.id === "marcadot" ? "Not live yet" : c.name;
+const host = c => c.live ? c.live.replace(/^https?:\/\//, "").replace(/\/$/, "") : "";
+/* Each project tells its story in its own order: what leads is what that project is about. */
+const ORDER = {
+  fullbound: ["lede", "onboarding", "hero", "challenge", "approach", "screens", "problems", "palette", "details", "note"],
+  clientx: ["lede", "hero", "overview", "screens:0:2", "challenge", "approach", "flow", "screens:2", "palette", "problems", "details", "note"],
+  skit: ["lede", "facts", "challenge", "approach", "hero", "screens", "problems", "details"],
+  continum: ["lede", "hero", "challenge", "approach", "screens"],
+  sailtech: ["lede", "challenge", "hero", "approach", "screens"],
+  stagejoy: ["lede", "hero", "screens:0:1", "challenge", "approach", "screens:1"],
+  marcadot: ["lede", "hero", "overview", "approach", "screens"],
+  ukgroups: ["lede", "hero", "challenge", "approach", "screens"],
+  profitedge: ["lede", "overview", "challenge", "approach", "wire", "details"]
+};
 function openCase(id, origin) {
   const c = caseById(id); if (!c) return;
-  did("case");
-  if (isPhone() && wins.get("finder")) { /* keep Finder underneath on phones */ }
   const ex = wins.get("case-" + id); if (ex) { if (ex.min) restore(ex); focusWin(ex, true); return ex; }
   return openWin("case-" + id, {
-    title: c.name + " case study", appName: "Portfolio", dock: "finder", cls: "casewin", w: 1160, h: 800,
+    title: c.name, appName: "Preview", dock: "finder", cls: "casewin", w: 1080, h: 800,
     route: () => wins.get("case-" + id)?.c || id,
-    onClose: w => w.io?.disconnect(),
     render(body, w) { w.c = id; renderCase(body, w); }
   }, origin);
 }
 function swapCase(w, nextId) {
   const ex = wins.get("case-" + nextId); if (ex) { if (ex.min) restore(ex); return focusWin(ex, true); }
   wins.delete(w.id); w.id = "case-" + nextId; wins.set(w.id, w);
-  const c = caseById(nextId); w.title = c.name + " case study"; w.el.setAttribute("aria-label", w.title);
-  w.route = () => w.c; w.c = nextId; w.io?.disconnect();
+  const c = caseById(nextId); w.title = c.name; w.el.setAttribute("aria-label", c.name);
+  w.route = () => w.c; w.c = nextId;
   renderCase($(".wbody", w.el), w); wireChrome(w);
   $$("img[data-light]", w.el).forEach(setThemeSrc);
-  focusWin(w); did("case");
+  focusWin(w);
 }
+function figHTML(c, s, idx, cls = "") {
+  const img = s.hero ? `<img src="${esc(c.hero.img)}" alt="${esc(c.name + ": " + (s.text || "hero"))}" loading="lazy">` : shotImg(c, s);
+  const cap = s.hero ? s.text : (s.title ? `<b>${esc(s.title)}.</b> ${esc(s.text || "")}` : esc(s.text || ""));
+  return `<figure class="${cls}"><button class="fimg" data-lb="${c.id}:${idx}" aria-label="View larger">${img}</button>${cap ? `<figcaption>${s.hero ? esc(cap) : cap}</figcaption>` : ""}</figure>`;
+}
+function screensHTML(c, from = 0, to) {
+  const list = (c.screens || []).slice(from, to), off = c.hero?.img ? 1 : 0;
+  if (!list.length) return "";
+  let out = "", k = 0;
+  while (k < list.length) {
+    const i = from + k;
+    if (k === 0 || list.length - k === 1) { out += figHTML(c, list[k], i + off, "wide"); k++; }
+    else { out += `<div class="pair">${figHTML(c, list[k], i + off)}${figHTML(c, list[k + 1], i + 1 + off)}</div>`; k += 2; }
+  }
+  const look = (c.screens || []).some(s => s.dark) && from === 0;
+  return look ? `<div class="look-row"><span>Screens shown in</span><span class="seg" role="group" aria-label="Screens appearance"><button data-look-set="light">Light</button><button data-look-set="dark">Dark</button></span></div>${out}` : out;
+}
+const BLOCKS = {
+  lede: c => `<p class="lede">${esc(c.summary)}</p>`,
+  overview: c => `<p>${esc(c.overview)}</p>`,
+  challenge: c => c.challenge ? `<h2>The problem</h2><p>${esc(c.challenge)}</p>` : "",
+  approach: c => c.approach?.length ? `<h2>What I did</h2>${c.id !== "clientx" && c.overview && !(ORDER[c.id] || []).includes("overview") ? `<p>${esc(c.overview)}</p>` : ""}<dl class="pts">${c.approach.map(a => `<div><dt>${esc(a.t)}</dt><dd>${esc(a.d)}</dd></div>`).join("")}</dl>` : "",
+  flow: c => c.flow?.length ? `<p class="flowline"><span>The flow</span>${c.flow.map(esc).join(" <i>→</i> ")}</p>` : "",
+  hero: c => c.hero?.img ? figHTML(c, { hero: 1, text: c.hero.caption }, 0, "wide") : "",
+  wire: c => c.wire ? `<figure class="wide"><div class="wirebox">${wire(c.wire)}</div><figcaption>An illustrative wireframe of the layout pattern. Real screens to add.</figcaption></figure>` : "",
+  screens: (c, a, b) => screensHTML(c, a ? +a : 0, b ? +b : undefined),
+  facts: c => c.facts ? `<div class="figs">${c.facts.map(([n, t]) => `<div><b>${esc(n)}</b><span>${esc(t)}</span></div>`).join("")}</div>` : "",
+  problems: c => c.problems?.length ? `<h2>Problems and decisions</h2><table class="pairs"><thead><tr><th scope="col">Problem</th><th scope="col">Decision</th></tr></thead><tbody>${c.problems.map(([p, s]) => `<tr><td>${esc(p)}</td><td>${esc(s)}</td></tr>`).join("")}</tbody></table>` : "",
+  palette: c => c.palette ? `<h2>${esc(c.palette.title)}</h2><div class="sw">${c.palette.swatches.map(([n, h]) => `<div><i style="background:${h}"></i><b>${esc(n)}</b><code>${esc(h)}</code></div>`).join("")}</div>${c.palette.type ? `<p class="small">${esc(c.palette.type)}</p>` : ""}` : "",
+  details: c => c.ui || c.states ? `<h2>Details</h2>${c.ui ? `<p><b>Interface.</b> ${esc(c.ui)}</p>` : ""}${c.states ? `<p><b>States designed.</b> ${esc(c.states)}</p>` : ""}` : "",
+  note: c => c.note ? `<p class="small">${esc(c.note)}</p>` : "",
+  onboarding: c => {
+    const o = c.onboarding; if (!o) return "";
+    const shots = o.shots || [];
+    return `<h2>${esc(o.title)}</h2><p>${esc(o.intro)}</p>
+      <ol class="steps2">${o.steps.map(([lab, t], k) => `<li><span>${pad2(k + 1)}</span><b>${esc(lab)}</b><em>${esc(t)}</em></li>`).join("")}</ol>
+      ${shots.length ? `<div class="pair">${shots.map(s => `<figure><button class="fimg" data-lbsrc="${esc(s.src)}" data-lbcap="${esc(s.title)}" aria-label="View larger"><img src="${esc(s.src)}" alt="${esc("Fullbound onboarding: " + s.title)}" loading="lazy"></button><figcaption><b>${esc(s.title)}.</b> ${esc(s.text || "")}</figcaption></figure>`).join("")}</div>`
+        : draftOn ? `<div class="pair slots">${o.slots.map(s => `<div class="slot"><span>Screenshot to add</span><b>${esc(s)}</b></div>`).join("")}</div>` : ""}`;
+  }
+};
 function renderCase(body, w) {
   const c = caseById(w.c), i = P.cases.indexOf(c), next = P.cases[(i + 1) % P.cases.length], prev = P.cases[(i - 1 + P.cases.length) % P.cases.length];
-  const light = !!c.colors.light, shots = allShots(c), hasDark = (c.screens || []).some(s => s.dark);
-  const nav = [["overview", "Overview"], c.onboarding && ["onboarding", "Onboarding"], ["approach", "Approach"], c.palette && ["design", "Design"], c.screens?.length && ["screens", "Screens"], (c.problems || c.ui) && ["details", "Details"]].filter(Boolean);
-  const visit = c.live ? `<a class="btn" href="${esc(c.live)}" target="_blank" rel="noopener">Visit site</a>` : "";
-  const [ch1, ...chRest] = (c.challenge || "").split(/(?<=\.)\s+/);
-  const glance = [["Role", c.role], ["Client", c.client], ["Platform", c.platform], ["Year", c.year], ["Duration", c.duration]].filter(x => x[1]);
-  const tagWords = c.tag ? c.tag.split(" · ") : [];
-  const device = `<div class="device${isApp(c) ? "" : " browser"} rv d3"><div class="lid">${isApp(c) ? "" : `<div class="chrome"><i></i><i></i><i></i><span>${esc(host(c))}</span></div>`}<div class="screen">${c.hero?.img ? `<img src="${esc(c.hero.img)}" alt="${esc(c.name + ": " + (c.hero.caption || "hero screen"))}" data-lb="${c.id}:0" style="cursor:zoom-in">` : c.wire ? wire(c.wire) : ""}</div></div><div class="base"></div></div>`;
+  const meta = [["Role", c.role], ["Client", c.client], ["Platform", c.platform], ["Year", c.year], ["Duration", c.duration], ["Services", (c.services || []).join(", ")]].filter(x => x[1]);
+  const order = ORDER[c.id] || ["lede", "hero", "challenge", "approach", "screens"];
   body.innerHTML = `
-    <div class="cw-bar" data-drag style="--hc:${light ? "#1d1d1f" : "#fff"}">${tlHTML}${phBack}<span class="tb-title">${esc(c.name)}<small>${esc(c.kind)}</small></span><span class="tb-sp"></span>
-      <button class="tbtn" data-case-go="${prev.id}" aria-label="Previous case study: ${esc(prev.name)}" title="${esc(prev.name)}">${L("back")}</button>
-      <button class="tbtn" data-case-go="${next.id}" aria-label="Next case study: ${esc(next.name)}" title="${esc(next.name)}">${L("fwd")}</button>
-      <button class="tbtn share" data-share aria-label="Copy link to this case study">${L("share")}</button></div>
-    <div class="cw-scroll" tabindex="-1"><article class="case" style="${caseVars(c)}">
-      <section class="c-hero${light ? " light" : ""}" id="x-${c.id}-top"><div class="wrap">
-        <p class="eyebrow rv">${esc(c.kind)}${c.year ? " · " + esc(c.year) : ""}</p>
-        <h1 class="rv d1">${esc(c.name)}</h1>
-        <p class="tagline rv d2">${esc(c.tagline)}</p>
-        <div class="cta rv d2">${c.live ? `<a class="btn lg solid" href="${esc(c.live)}" target="_blank" rel="noopener">Visit ${esc(host(c))} ${L("ext")}</a>` : ""}${c.screens?.length ? `<button class="btn lg ghost" data-jump="screens">See the screens</button>` : `<button class="btn lg ghost" data-jump="approach">See the approach</button>`}</div>
-        ${device}</div>${c.hero?.caption ? `<p class="cap rv">${esc(c.hero.caption)}</p>` : `<p class="cap rv">${c.wire ? "Illustrative wireframe. Real screens to add." : ""}</p>`}</section>
-      <nav class="lnav" aria-label="${esc(c.name)} sections"><div class="wrap"><b>${esc(c.name)}</b><div class="links-x">${nav.map(([k, t]) => `<a href="#" data-jump="${k}">${t}</a>`).join("")}</div>${visit}</div></nav>
-      <section id="x-${c.id}-overview"><div class="wrap">
-        <p class="eyebrow rv">Overview</p>
-        <div class="glance" style="margin-top:14px"><p class="sum rv">${esc(c.summary)} <span class="dim">${esc(c.overview)}</span></p>
-          <dl class="kv rv d1">${glance.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}${c.services?.length ? `<div><dt>Services</dt><dd><span class="chips">${c.services.map(s => `<span class="chip">${esc(s)}</span>`).join("")}</span></dd></div>` : ""}${tagWords.length ? `<div><dt>Focus</dt><dd>${esc(tagWords.join(", "))}</dd></div>` : ""}</dl></div>
-        ${c.draft && draftOn ? `<div class="c-note rv">${draft("Written from the live site, the project files and the old portfolio. Samiksha to check her role, the scope and the wording.")}</div>` : ""}
-      </div></section>
-      ${c.challenge ? `<section class="c-state"><div class="wrap"><p class="eyebrow rv">The challenge</p><p class="big rv d1">${esc(ch1)}${chRest.length ? ` <span class="grad">${esc(chRest.join(" "))}</span>` : ""}</p></div></section>` : ""}
-      ${c.facts ? `<section><div class="wrap"><p class="eyebrow rv">By the numbers</p><h2 class="rv d1">Built to grow with the institute.</h2><div class="facts3">${c.facts.map(([n, t], k) => `<div class="rv d${k + 1}"><strong>${esc(n)}</strong><span>${esc(t)}</span></div>`).join("")}</div></div></section>` : ""}
-      ${c.onboarding ? onboardingHTML(c) : ""}
-      <section id="x-${c.id}-approach"><div class="wrap"><p class="eyebrow rv">Approach</p><h2 class="rv d1">How I approached it.</h2>
-        <div class="bento">${(c.approach || []).map((a, k) => `<div class="tile rv d${k % 3 + 1}${k % 4 === 0 || k % 4 === 3 ? " dark" : ""}"><span class="n">${pad2(k + 1)}</span>${k % 4 === 0 ? '<span class="glyph" aria-hidden="true"></span>' : ""}<h3>${esc(a.t)}</h3><p>${esc(a.d)}</p></div>`).join("")}</div>
-        ${c.flow?.length ? `<p class="eyebrow rv" style="margin-top:64px">The flow</p><ol class="flow rv d1" style="--hc2:${light ? "#fff" : "#0b0b0b"}">${c.flow.map((f, k) => `<li><span><em>${k + 1}</em>${esc(f)}</span></li>`).join("")}</ol>` : ""}
-      </div></section>
-      ${c.palette ? `<section id="x-${c.id}-design" style="background:var(--win2)"><div class="wrap"><p class="eyebrow rv">Design language</p><h2 class="rv d1">${esc(c.palette.title)}.</h2>
-        <div class="pal">${c.palette.swatches.map(([n, h], k) => `<div class="rv d${k % 3 + 1}"><i style="--c:${h}"></i><b>${esc(n)}</b><small>${esc(h)}</small></div>`).join("")}</div>
-        ${c.palette.type ? `<p class="typeline rv">${esc(c.palette.type)}</p>` : ""}</div></section>` : ""}
-      ${c.screens?.length ? `<section id="x-${c.id}-screens"${hasDark ? ` data-look="${isDark() ? "dark" : "light"}"` : ""}><div class="wrap">
-        <div class="shots-h"><div><p class="eyebrow rv">Screens</p><h2 class="rv d1">A closer look.</h2></div>${hasDark ? `<span class="seg rv" role="group" aria-label="Screens appearance"><button data-look-set="light">Light</button><button data-look-set="dark">Dark</button></span>` : ""}</div>
-        <div class="shots">${c.screens.map((s, k) => `<div class="shot${k === 0 ? " wide" : ""}"><button class="fig rv" data-lb="${c.id}:${k + (c.hero?.img ? 1 : 0)}" aria-label="View ${esc(s.title)} larger">${shotImg(c, s)}</button><div class="txt rv d1"><span class="n">${pad2(k + 1)}</span><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></div></div>`).join("")}</div>
-        ${c.note ? `<p class="c-note rv">${esc(c.note)}</p>` : ""}</div></section>` : ""}
-      ${c.problems || c.ui ? `<section id="x-${c.id}-details"><div class="wrap">
-        ${c.problems ? `<p class="eyebrow rv">Problems and solutions</p><h2 class="rv d1">What I solved.</h2><div class="probs">${c.problems.map(([p, s]) => `<div class="prob rv"><p><small>Problem</small>${esc(p)}</p><p><small>What I did</small>${esc(s)}</p></div>`).join("")}</div>` : ""}
-        ${c.ui || c.states ? `<div class="details">${c.ui ? `<div class="rv"><h4>Interface</h4><p>${esc(c.ui)}</p></div>` : ""}${c.states ? `<div class="rv d1"><h4>States designed</h4><p>${esc(c.states)}</p></div>` : ""}</div>` : ""}
-      </div></section>` : ""}
-      <section class="c-next"><div class="wrap"><button class="next${next.colors.light ? " light" : ""}" style="${caseVars(next)}" data-case-go="${next.id}"><span class="in"><small>Next case study</small><b>${esc(next.name)}</b><p>${esc(next.tagline)}</p><span class="go">Open ${L("arrow")}</span></span>${next.hero?.img ? `<img src="${esc(next.hero.img)}" alt="" loading="lazy">` : ""}</button></div></section>
-      <p class="c-foot">Designed by ${esc(P.person.name)} in Bengaluru.</p>
+    <div class="cw-bar" data-drag>${tlHTML}${phBack}<span class="tb-title">${esc(c.name)}</span><span class="tb-sp"></span>
+      ${c.live ? `<a class="tbtn txt" href="${esc(c.live)}" target="_blank" rel="noopener">${esc(host(c))} ${L("ext")}</a>` : ""}
+      <span class="navpair"><button class="tbtn" data-case-go="${prev.id}" aria-label="Previous project: ${esc(prev.name)}" title="${esc(prev.name)}">${L("back")}</button><button class="tbtn" data-case-go="${next.id}" aria-label="Next project: ${esc(next.name)}" title="${esc(next.name)}">${L("fwd")}</button></span>
+      <button class="tbtn share" data-share aria-label="Copy link to this project">${L("share")}</button></div>
+    <div class="cw-scroll" tabindex="-1"><article class="doc case-doc">
+      <header class="dh"><p class="kicker">${esc(c.kind)}</p><h1>${esc(c.name)}</h1><p class="tag">${esc(c.tagline)}</p>
+        <dl class="meta">${meta.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
+        ${c.draft && draftOn ? `<p class="draftline">Draft. Written from the live site, the project files and the old portfolio. Samiksha to check her role, the scope and the wording.</p>` : ""}</header>
+      ${order.map(k => { const [b, x, y] = k.split(":"); return BLOCKS[b]?.(c, x, y) || ""; }).join("")}
+      <footer class="dnext"><button data-case-go="${next.id}"><small>Next project</small><b>${esc(next.name)}</b><span>${esc(next.tagline)}</span></button></footer>
     </article></div>`;
-  const sc = $(".cw-scroll", body), bar = $(".cw-bar", body), art = $(".case", body);
-  sc.addEventListener("scroll", () => {
-    bar.classList.toggle("scrolled", sc.scrollTop > 60);
-    const y = sc.scrollTop + 160; let on = null;
-    nav.forEach(([k]) => { const s = $(`#x-${c.id}-${k}`, body); if (s && s.offsetTop <= y) on = k; });
-    $$(".lnav a", body).forEach(a => a.classList.toggle("on", a.dataset.jump === on));
-  }, { passive: true });
-  $$("[data-jump]", body).forEach(a => a.onclick = e => { e.preventDefault(); const t = $(`#x-${c.id}-${a.dataset.jump}`, body); if (t) sc.scrollTo({ top: t.offsetTop - (isPhone() ? 132 : 96), behavior: reduced() ? "auto" : "smooth" }); });
+  const sc = $(".cw-scroll", body);
   $$("[data-case-go]", body).forEach(b => b.onclick = () => swapCase(w, b.dataset.caseGo));
-  $("[data-share]", body).onclick = () => copy(location.href.split("#")[0] + "#" + c.id, "Link to this case study copied");
-  $$("[data-look-set]", body).forEach(b => b.onclick = () => { const s = b.closest("[data-look]"); s.dataset.look = b.dataset.lookSet; $$("img[data-light]", s).forEach(setThemeSrc); syncLook(s); });
-  $$("[data-look]", body).forEach(syncLook);
+  $("[data-share]", body).onclick = () => copy(location.href.split("#")[0] + "#" + c.id, "Link to this project copied");
+  const lookHost = $(".case-doc", body);
+  if ((c.screens || []).some(s => s.dark)) lookHost.dataset.look = isDark() ? "dark" : "light";
+  $$("[data-look-set]", body).forEach(b => b.onclick = () => { lookHost.dataset.look = b.dataset.lookSet; $$("img[data-light]", lookHost).forEach(setThemeSrc); syncLook(lookHost); });
+  if (lookHost.dataset.look) syncLook(lookHost);
+  $$("[data-lbsrc]", body).forEach(b => b.onclick = () => openLightboxSrc(b.dataset.lbsrc, b.dataset.lbcap));
   wireCommon(body);
-  if ("IntersectionObserver" in window && !reduced()) {
-    art.parentElement.classList.add("io");
-    w.io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); w.io.unobserve(e.target); } }), { root: sc, threshold: .12, rootMargin: "0px 0px -6% 0px" });
-    $$(".rv", art).forEach(el => w.io.observe(el));
-  }
   sc.scrollTop = 0;
 }
 function syncLook(s) { $$("[data-look-set]", s).forEach(b => b.setAttribute("aria-pressed", b.dataset.lookSet === s.dataset.look)); }
-function onboardingHTML(c) {
-  const o = c.onboarding;
-  return `<section class="c-onb" id="x-${c.id}-onboarding"><div class="wrap">
-    <p class="eyebrow rv">Welcome and onboarding</p><h2 class="rv d1">${esc(o.title)}.</h2><p class="lede rv d2">${esc(o.intro)}</p>
-    <div class="rail" tabindex="0" aria-label="Onboarding steps">${o.steps.map(([lab, t], k) => k === o.steps.length - 1
-      ? `<div class="step letter rv"><span class="n">${pad2(k + 1)}</span><span class="lab">${esc(lab)}</span><h4>${esc(t)}</h4><span class="sig">Team Fullbound</span></div>`
-      : `<div class="step rv"><span class="n">${pad2(k + 1)}</span><span class="lab">${esc(lab)}</span><h4>${esc(t)}</h4><span class="fake" aria-hidden="true">${k === 0 ? "" : "<i></i>"}${k > 2 ? "<i></i>" : ""}<i class="b"></i></span></div>`).join("")}</div>
-    ${draftOn ? `<div class="onb-slots">${o.slots.map(s => `<div class="slot rv">${L("photo")}<span>Screenshot to add<br><b>${esc(s)}</b></span></div>`).join("")}</div><div class="onb-note rv">${draft("Step titles come from the new onboarding in the Fullbound app. The cards are a layout of that flow, not screenshots. Real screens to add.")}</div>` : ""}
-  </div></section>`;
+function openLightboxSrc(src, cap) {
+  lbState = { c: null, list: [], i: 0, ret: document.activeElement };
+  lb.innerHTML = `<div class="lb-stage"><img src="${esc(src)}" alt="${esc(cap)}"></div><div class="lb-cap"><b>${esc(cap)}</b></div><button class="lb-btn lb-x" aria-label="Close">${L("close")}</button>`;
+  lb.hidden = false; $(".lb-x", lb).onclick = closeLightbox; lb.onclick = e => { if (e.target === lb || e.target.classList.contains("lb-stage")) closeLightbox(); }; $(".lb-x", lb).focus();
 }
 
 /* ============ Lightbox and Quick Look ============ */
@@ -888,21 +833,8 @@ function openApp(k, arg, origin) {
 }
 const APP_DEFS = {
   finder: (a, o) => openFinder("overview", o),
-  photos: (a, o) => openFinder("screens", o),
-  maps: (a, o) => openFinder("location", o),
   mail: (a, o) => openWin("mail", { title: "New Message", appName: "Mail", dock: "mail", chrome: "plain", tall: true, w: 640, h: 520, route: () => "app-mail",
     render(b) { b.innerHTML = `<div class="app-pad">${composeHTML()}</div>`; $(".compose", b).style.boxShadow = "none"; wireCompose(b); $("#cm-from", b)?.focus(); } }, o),
-  messages: (a, o) => openWin("messages", { title: "Messages", appName: "Messages", dock: "messages", chrome: "plain", w: 460, h: 600, route: () => "app-messages",
-    render(b) {
-      b.innerHTML = `<div class="msgs"><div class="msgs-head"><i aria-hidden="true">${esc(P.person.initials)}</i><b>${esc(P.person.first)}</b></div><div class="thread" aria-live="polite"><p class="stamp">Today</p><p class="bub them">Hi, I’m ${esc(P.person.first)}. Ask me anything below.</p></div><div class="qs">${P.qa.map(([q], i) => `<button data-q="${i}">${esc(q)}</button>`).join("")}</div></div>`;
-      const th = $(".thread", b);
-      $$("[data-q]", b).forEach(btn => btn.onclick = () => {
-        const [q, ans] = P.qa[+btn.dataset.q]; did("msg");
-        th.insertAdjacentHTML("beforeend", `<p class="bub me">${esc(q)}</p><p class="bub them typing" aria-label="Typing"><i></i><i></i><i></i></p>`);
-        th.scrollTop = th.scrollHeight;
-        setTimeout(() => { const t = $(".typing", th); if (t) { t.outerHTML = `<p class="bub them">${esc(ans)}</p>`; th.scrollTop = th.scrollHeight; } }, reduced() ? 0 : 900);
-      });
-    } }, o),
   notes: (a, o) => {
     const NOTES = [
       { id: "readme", t: "Read me", s: "How this portfolio works", h: `<h2>Read me</h2><p>This portfolio works like a Mac. Double-click a project to open its case study, drag windows by their title bar, and use the dock to switch apps.</p><ul><li>Every case study opens in its own window, like a product page.</li><li>Screens open larger with a click. Fullbound’s screens switch between light and dark.</li><li>Use the menu bar for everything else: View changes how projects are shown, Go jumps anywhere.</li></ul><p>Built by hand with HTML, CSS and a little JavaScript. No templates.</p>` },
@@ -946,11 +878,6 @@ const APP_DEFS = {
       const m = P.media;
       b.innerHTML = `<div class="pv-video">${m.introVideo ? `<video src="${esc(m.introVideo)}" ${m.introPoster ? `poster="${esc(m.introPoster)}"` : ""} controls playsinline></video>` : `<div class="ph-intro"><span class="play">${L("play")}</span><b style="font-size:17px">A one-minute hello from ${esc(P.person.first)}</b><p style="opacity:.6;max-width:360px">${draftOn ? "The intro video goes here. Add it to media/ and set its path in content.js." : "Coming soon."}</p></div>`}</div>`;
     } }, o),
-  links: (a, o) => openWin("links", { title: "Links", appName: "Links", dock: "links", chrome: "plain", w: 720, h: 520, route: () => "app-links",
-    render(b) {
-      const sites = P.cases.filter(c => c.live);
-      b.innerHTML = `<div class="app-pad"><div class="sec-h"><h3>Favourites</h3></div>${linksHTML()}<div class="sec"><div class="sec-h"><h3>Live work</h3></div><div class="links">${sites.map(c => `<a class="lk" href="${esc(c.live)}" target="_blank" rel="noopener"><i style="--c:${c.colors.b}" aria-hidden="true">${esc(c.name[0])}</i><span><b>${esc(c.name)}</b><small>${esc(host(c))}</small></span></a>`).join("")}</div></div></div>`;
-    } }, o),
   trash: (a, o) => openWin("trash", { title: "Trash", appName: "Finder", dock: "trash", chrome: "plain", w: 520, h: 360, route: () => "app-trash",
     render(b) { b.innerHTML = `<div class="empty"><span class="art">${I.app("trash")}</span><b>Trash is empty</b><p>Every idea here made it into a project.</p></div>`; } }, o)
 };
@@ -962,10 +889,10 @@ function spIndex() {
   return [
     ...P.cases.map(c => ({ g: "Case studies", t: c.name, s: c.kind, k: [c.tag, c.tagline, c.summary, c.client, ...(c.services || [])].join(" "), ic: `<i style="${caseVars(c)}">${c.hero?.img ? `<img src="${esc(c.hero.img)}" alt="">` : ""}</i>`, go: () => openCase(c.id) })),
     ...SECTIONS.map(s => ({ g: "Portfolio", t: s.label, s: "Section", k: "", ic: `<i style="--a:#3a9bf5;--b:#1f6fd1">${L(s.icon)}</i>`, go: () => openFinder(s.id) })),
-    ...Object.entries(APPS).filter(([k]) => k !== "finder").map(([k, a]) => ({ g: "Apps", t: a.name, s: "App", k: "", ic: `<i style="background:none">${I.app(a.art)}</i>`, go: () => openApp(k) })),
-    ...P.skills.flatMap(g => g.items.map(it => ({ g: "Skills", t: it, s: g.group, k: "", ic: `<i style="--a:#8e8e93;--b:#636366">${L("spark")}</i>`, go: () => openFinder("skills") }))),
-    ...P.tools.map(t => ({ g: "Skills", t: t.name, s: t.use, k: "tool", ic: `<i style="--a:${t.color};--b:${t.color}">${esc(t.short || t.name[0])}</i>`, go: () => openFinder("skills") })),
-    ...P.experience.map(j => ({ g: "Experience", t: `${j.role}, ${j.org}`, s: j.when, k: j.points.join(" "), ic: `<i style="--a:#1d1d1f;--b:#48484a">${L("briefcase")}</i>`, go: () => openFinder("experience") }))
+    ...Object.entries(APPS).filter(([k]) => APP_DEFS[k] && k !== "finder" && (k !== "intro" || P.media.introVideo)).map(([k, a]) => ({ g: "Apps", t: a.name, s: "App", k: "", ic: `<i style="background:none">${I.app(a.art)}</i>`, go: () => openApp(k) })),
+    ...P.skills.flatMap(g => g.items.map(it => ({ g: "Skills", t: it, s: g.group, k: "", ic: `<i style="--a:#8e8e93;--b:#636366">${L("spark")}</i>`, go: () => openFinder("about") }))),
+    ...P.tools.map(t => ({ g: "Skills", t: t.name, s: t.use, k: "tool", ic: `<i style="--a:${t.color};--b:${t.color}">${esc(t.short || t.name[0])}</i>`, go: () => openFinder("about") })),
+    ...P.experience.map(j => ({ g: "Experience", t: `${j.role}, ${j.org}`, s: j.when, k: j.points.join(" "), ic: `<i style="--a:#1d1d1f;--b:#48484a">${L("briefcase")}</i>`, go: () => openFinder("about") }))
   ];
 }
 function openSpot() {
@@ -976,7 +903,7 @@ function closeSpot() { sp.hidden = true; }
 function spSearch() {
   const q = spIn.value.trim().toLowerCase(), all = spIndex();
   spItems = q ? all.filter(x => (x.t + " " + x.s + " " + x.k).toLowerCase().includes(q)).sort((a, b) => (b.t.toLowerCase().startsWith(q)) - (a.t.toLowerCase().startsWith(q))).slice(0, 12)
-    : [...all.filter(x => x.g === "Case studies").slice(0, 5), ...all.filter(x => ["Contact", "Experience"].includes(x.t)), ...all.filter(x => x.t === "Résumé")];
+    : [...all.filter(x => x.g === "Case studies").slice(0, 6), ...all.filter(x => ["About", "Contact", "Résumé"].includes(x.t))];
   spSel = 0;
   let g = "";
   spRes.innerHTML = spItems.length ? spItems.map((x, i) => { const h = x.g !== g ? `<li class="sh" role="presentation">${q ? esc(x.g) : g ? "" : "Suggestions"}</li>` : ""; g = x.g; return (q || i === 0 ? h : "") + `<li role="option" id="sp-${i}" data-i="${i}" aria-selected="${i === 0}">${x.ic}<span><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span></li>`; }).join("")
@@ -995,17 +922,6 @@ spIn.addEventListener("keydown", e => {
 });
 sp.addEventListener("pointerdown", e => { if (e.target === sp) closeSpot(); });
 
-/* ============ Notification ============ */
-function notify(title, text, art, act) {
-  const n = document.createElement("button");
-  n.className = "notif"; n.setAttribute("role", "status");
-  n.innerHTML = `${I.app(art)}<span style="flex:1;min-width:0"><b>${esc(title)}<small>now</small></b><p>${esc(text)}</p></span><span class="nx" aria-hidden="true">${L("close")}</span>`;
-  document.body.append(n);
-  const bye = () => { if (!n.isConnected) return; n.classList.add("out"); setTimeout(() => n.remove(), 360); };
-  n.onclick = e => { bye(); if (!e.target.closest(".nx")) act?.(); };
-  setTimeout(bye, 8000);
-}
-
 /* ============ Routing and keyboard ============ */
 let routing = false;
 function setHash(h) {
@@ -1018,10 +934,10 @@ function route() {
   const h = decodeURIComponent(location.hash.slice(1));
   routing = true;
   try {
-    if (caseById(h)) { if (!isPhone()) openFinder("work"); openCase(h); }
+    if (caseById(h)) { openFinder("work"); openCase(h); }
     else if (secById(h)) openFinder(h);
     else if (h.startsWith("app-")) openApp(h.slice(4));
-    else if (!isPhone()) openFinder("overview");
+    else openFinder("work");
   } finally { routing = false; }
   const f = front(); if (f?.route) setHash(f.route());
 }
@@ -1069,20 +985,13 @@ function fitWindows() {
   root.classList.toggle("sheet-open", isPhone() && !!front());
 }
 function start() {
-  applyPrefs(); menubar(); renderDock(); renderDesk(); renderHome();
-  renderCal(); renderDay(); renderWeather(); loadWeather(); tick();
+  applyPrefs(); menubar(); renderDock(); renderDesk(); tick();
   setInterval(tick, 15000);
   if (!$(".mb-ph-time")) $(".mb-left").insertAdjacentHTML("afterbegin", `<span class="mb-ph-time"></span>`), tick();
   const wp = new Image(); wp.onload = () => $(".wallpaper").style.setProperty("--wp-ready", 1); wp.src = "img/wallpaper.jpg";
   addEventListener("resize", fitWindows);
-  const boot = $("#boot"), seen = sessionStorage.getItem("sm-booted");
-  const done = () => {
-    boot.classList.add("gone"); setTimeout(() => boot.remove(), 600);
-    route();
-    if (!seen && !isPhone()) setTimeout(() => notify(P.person.first, `Hi, thanks for stopping by. Double-click any project to open it, or press ${CMD}K to search.`, "messages", () => openApp("messages")), 1400);
-    try { sessionStorage.setItem("sm-booted", 1); } catch {}
-  };
-  if (seen || reduced()) done(); else setTimeout(done, 1150);
+  $("#boot")?.remove();
+  route();
 }
 start();
 }

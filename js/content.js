@@ -93,18 +93,26 @@ window.PORTFOLIO = {
       ],
       onboarding: {
         title: "Welcome and onboarding, in the new look",
-        intro: "Agency setup runs as a short conversation. In dark mode each question sits on one frosted card over the app’s photo backdrop, with one blue button under the answers. It opens with a hello, explains why agencies use Fullbound, and closes with a handwritten letter from the team.",
+        intro: "Agency setup runs as a short conversation. In dark mode each question sits on one frosted card over the app’s photo backdrop, with one blue button under the answers. It opens with a hello, greets the new owner by name, and closes with a handwritten letter from the team.",
         steps: [
           ["Hello", "Run your agency in one place."],
           ["You", "Let’s start with you."],
           ["Sign in", "Enter the code."],
-          ["Agency", "Name the agency."],
+          ["Agency", "Your agency."],
           ["Team size", "How big is your team?"],
           ["AI setup", "Now let your AI set it up."],
           ["First client", "Add your first client."],
           ["Team", "Bring your team."],
-          ["Why Fullbound", "Why agencies run on Fullbound."],
-          ["Letter", "Glad you’re here. Take the 2-minute tour."]
+          ["Hello", "A hello, by name."],
+          ["Letter", "Dear Priya. Take the 2-minute tour."]
+        ],
+        shots: [
+          { src: "img/fullbound/onboarding-hello.jpg", title: "Hello", text: "The first screen, over a wall of the product’s own cards." },
+          { src: "img/fullbound/onboarding-you.jpg", title: "Let’s start with you", text: "One frosted card, three fields and one blue button. No passwords." },
+          { src: "img/fullbound/onboarding-team-size.jpg", title: "How big is your team", text: "One tap answers it." },
+          { src: "img/fullbound/onboarding-ai-setup.jpg", title: "Now let your AI set it up", text: "One prompt for the owner’s own AI, and each change shows up here with Undo." },
+          { src: "img/fullbound/onboarding-hello-name.jpg", title: "A hello, by name", text: "Written out by hand before the app opens." },
+          { src: "img/fullbound/onboarding-letter.jpg", title: "The letter", text: "From the team, with the agency’s own name in it." }
         ],
         slots: ["Welcome screen", "Let’s start with you", "Why agencies run on Fullbound", "The letter from the team"]
       },
@@ -132,7 +140,7 @@ window.PORTFOLIO = {
       ],
       ui: "Reusable tables, filters, status labels and cards. A clear type hierarchy and one primary action per screen.",
       states: "No campaigns yet, loading data, a disconnected account and a failed send.",
-      note: "Screens show the product with its sample workspace data.",
+      note: "Screens show the product with its sample workspace data. The onboarding was run with sample names.",
       draft: true
     },
     {

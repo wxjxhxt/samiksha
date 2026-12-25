@@ -1,6 +1,6 @@
 # Samiksha Malge, Product Designer
 
-A portfolio site built as a working macOS-style desktop. A Finder window holds the portfolio (icon, list and gallery views, tags, back and forward), every case study opens in its own window as an Apple-style product page, and the desktop has a menu bar, a magnifying dock, widgets, Spotlight, Quick Look, notifications and light or dark mode. On phones it becomes a home screen with full-screen apps.
+A portfolio site built as a quiet macOS-style desktop. A Finder window holds the work (icon, list and gallery views, back and forward), and every project opens in its own window as a plain document with large screens, told in the order that suits that project. The desktop has a menu bar, a magnifying dock, Spotlight, Quick Look and light or dark mode. On phones it opens straight into the work, with full-screen documents.
 
 Plain HTML, CSS and JavaScript. No build step and no dependencies, so it runs anywhere that serves static files.
 
@@ -16,7 +16,7 @@ Then visit http://localhost:8000.
 
 ## Edit the content
 
-Everything a visitor reads is in `js/content.js`: bio, links, stats, experience, education, skills, tools, the nine case studies and the Messages answers. Change the text there; you don't need to touch `app.js`.
+Everything a visitor reads is in `js/content.js`: bio, links, experience, education, skills, tools and the nine case studies. Change the text there; you don't need to touch `app.js`.
 
 While `showDraftNotes` is `true`, yellow "Draft" notes and empty placeholder slots are visible. Set it to `false` once every case study has been checked against the real project.
 
@@ -31,7 +31,7 @@ Put files in `media/` and set their paths in the `media` block at the top of `js
 | Intro video poster frame (optional) | `media/intro-poster.jpg` | `introPoster: "media/intro-poster.jpg"` |
 | Resume PDF | `media/Samiksha-Malge-Resume.pdf` | `resumePdf: "media/Samiksha-Malge-Resume.pdf"` |
 
-Until a file is set, the site shows a monogram for the portrait, a "coming soon" panel for the video and an on-page resume.
+Until a file is set, the portrait is left out, the intro video is hidden and the résumé shows as a page built from the content.
 
 ### Case study screens
 
@@ -39,14 +39,14 @@ Each case study loads its images from `img/<case id>/`. The hero image is set in
 
 | Case | Source of the images |
 |---|---|
-| Fullbound | The product's own screenshots with its sample workspace, plus the new look (My day) |
+| Fullbound | The product's own screenshots with its sample workspace, the new look (My day) and the new onboarding |
 | ClientX | The dashboard prototype in the ClientX repository, with lead names, companies and emails replaced by sample ones |
 | SKIT, Continum, Sail, StageJoy | The live sites |
 | Marcadot | The Marcadot work page on continum.in, since the site isn't live |
 | UK Groups | The site preview, with no builder branding |
 | ProfitEdge | An illustrative wireframe until real screens are added |
 
-Fullbound's welcome and onboarding section is laid out from the step titles in the app's new onboarding. Its four screenshot slots show until real screenshots are added to `img/fullbound/` and listed in the case.
+Fullbound's welcome and onboarding screens were captured from the app running locally in dark mode with sample names (`img/fullbound/onboarding-*.jpg`). They are listed in the case's `onboarding.shots`.
 
 The wallpaper is `img/wallpaper.jpg` (`img/wallpaper-tiny.jpg` is a small blurred copy that shows while it loads).
 
@@ -60,12 +60,11 @@ The wallpaper is `img/wallpaper.jpg` (`img/wallpaper-tiny.jpg` is a small blurre
 
 - Windows open from where you click, focus, drag, resize from the edges, minimise into the dock (and come back), zoom and close. Traffic lights, shadows and title bars follow macOS sizes.
 - Finder with a sidebar, tags for each project, back and forward, icon, list and gallery views, a path bar and an item count.
-- Case studies as product pages: a hero in a laptop or browser frame, an at-a-glance panel, the challenge, an approach bento, the flow, a design language section, screens with a full-screen viewer, problems and solutions, and the next case.
+- Case studies as documents: title, role and client, then the story in an order set per project in `ORDER` in `app.js`, with screens that open full size.
 - Quick Look with Space, keyboard selection with the arrow keys and Enter, search with Ctrl K or ⌘K.
 - Menu bar menus work with the mouse and the keyboard. Right-click the desktop for a context menu.
-- Settings and the Control Centre switch light, dark or automatic appearance, the accent colour, widgets and reduced motion. Choices stay in the visitor's browser.
-- Each section, case study and app has its own address, such as `#fullbound`, `#contact` or `#app-messages`.
-- The weather widget shows live Bengaluru weather from Open-Meteo when it can reach it, and the local time otherwise. "Your visit" ticks itself off as visitors explore.
+- Settings and the Control Centre switch light, dark or automatic appearance, the accent colour and reduced motion. Choices stay in the visitor's browser.
+- Each section, case study and app has its own address, such as `#fullbound`, `#about` or `#contact`.
 - Respects reduced motion, has visible focus states, labelled controls and a skip link.
 
 ## Files
