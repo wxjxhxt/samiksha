@@ -54,6 +54,8 @@ The wallpaper is `img/wallpaper.jpg` (`img/wallpaper-tiny.jpg` is a small blurre
 
 **GitHub Pages:** in the repository's Settings, open Pages, set Source to "Deploy from a branch", pick `main` and `/ (root)`, and save. The site appears at `https://<user>.github.io/<repo>/` after a minute or two.
 
+**Railway:** connect the repository and deploy. Railway runs `npm start`, which starts `server.js`, a small static file server with no dependencies that listens on Railway's `PORT`. Every push to `main` redeploys. Under the service's Settings, Networking, generate a domain to get a public address.
+
 **Vercel or Netlify:** import the repository and deploy with no build command and the root folder as the output.
 
 ## Features

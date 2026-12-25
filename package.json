@@ -1,0 +1,8 @@
+{
+  "name": "samiksha-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Samiksha Malge's portfolio, a static macOS-style site.",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}
