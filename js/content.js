@@ -6,7 +6,7 @@
   Set it to false once every case study has been checked against the real project.
 */
 window.PORTFOLIO = {
-  showDraftNotes: true,
+  showDraftNotes: false,
 
   media: {
     portrait: "media/portrait.jpg",

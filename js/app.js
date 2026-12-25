@@ -738,7 +738,7 @@ const BLOCKS = {
   approach: c => c.approach?.length ? `<h2>Approach</h2><dl class="pts">${c.approach.map(a => `<div><dt>${esc(a.t)}</dt><dd>${esc(a.d)}</dd></div>`).join("")}</dl>` : "",
   flow: c => c.flow?.length ? `<p class="flowline"><span>The flow</span>${c.flow.map(esc).join(" <i>→</i> ")}</p>` : "",
   hero: c => c.hero?.img ? figHTML(c, { hero: 1, text: c.hero.caption }, 0, "wide") : "",
-  wire: c => c.wire ? `<figure class="wide"><div class="wirebox">${wire(c.wire)}</div><figcaption>An illustrative wireframe of the layout pattern. Real screens to add.</figcaption></figure>` : "",
+  wire: c => c.wire ? `<figure class="wide"><div class="wirebox">${wire(c.wire)}</div><figcaption>An illustrative wireframe of the layout pattern.${draftOn ? " Real screens to add." : ""}</figcaption></figure>` : "",
   screens: (c, a, b) => screensHTML(c, a ? +a : 0, b ? +b : undefined),
   facts: c => c.facts ? `<div class="figs">${c.facts.map(([n, t]) => `<div><b>${esc(n)}</b><span>${esc(t)}</span></div>`).join("")}</div>` : "",
   problems: c => c.problems?.length ? `<h2>Problems and decisions</h2><table class="pairs"><thead><tr><th scope="col">Problem</th><th scope="col">Decision</th></tr></thead><tbody>${c.problems.map(([p, s]) => `<tr><td>${esc(p)}</td><td>${esc(s)}</td></tr>`).join("")}</tbody></table>` : "",
