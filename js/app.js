@@ -893,7 +893,15 @@ const VIEWS = {
     const v = isPhone() && prefs.view === "gallery" ? "icons" : prefs.view;
     const sel = caseById(w.sel) || P.cases[0];
     let html;
-    if (v === "list") html = `<div class="lv-wrap"><table class="listview" role="grid" aria-label="Projects"><thead><tr><th>Name</th><th>Kind</th><th>Year</th><th>Platform</th></tr></thead><tbody>${P.cases.map(c => `<tr data-item="${c.id}" class="${c.id === sel.id ? "sel" : ""}" tabindex="-1" style="${caseVars(c)}"><td><span class="nm"><i>${coverImg(c)}</i>${esc(c.name)}</span></td><td class="mut">${esc(c.kind)}</td><td class="mut">${esc(c.year || "—")}</td><td class="mut">${esc(c.platform)}</td></tr>`).join("")}</tbody></table></div>`;
+    if (v === "list") html = `<div class="lv" role="grid" aria-label="Projects" aria-rowcount="${P.cases.length + 1}">
+      <div class="lv-h" role="row"><span role="columnheader" aria-sort="none">Name</span><span role="columnheader">Kind</span><span role="columnheader">Year</span><span role="columnheader">Size</span><span role="columnheader">Where</span></div>
+      ${P.cases.map(c => { const n = allShots(c).length; return `<div class="lr${c.id === sel.id ? " sel" : ""}" role="row" data-item="${c.id}" tabindex="-1" aria-selected="${c.id === sel.id}" style="${caseVars(c)}">
+        <span class="lv-name" role="gridcell"><svg class="lv-chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M3.5 2l3 3-3 3"/></svg><i>${coverImg(c)}</i><b>${esc(c.name)}</b></span>
+        <span class="lv-m" role="gridcell">${esc(c.kind)}</span>
+        <span class="lv-m num" role="gridcell">${esc(c.year || "—")}</span>
+        <span class="lv-m num" role="gridcell">${n ? n + (n === 1 ? " screen" : " screens") : "Wireframe"}</span>
+        <span class="lv-m" role="gridcell">${c.live ? `<span class="lv-live"><i aria-hidden="true"></i>${esc(host(c))}</span>` : esc(c.platform)}</span></div>`; }).join("")}
+    </div>`;
     else if (v === "gallery") html = `<div class="gallery"><div class="gal-stage" style="${caseVars(sel)}"><div class="gal-main"><button class="frame" data-open-case="${sel.id}" aria-label="Open ${esc(sel.name)}">${coverImg(sel)}</button></div><div class="gal-strip">${P.cases.map(c => `<button data-item="${c.id}" class="${c.id === sel.id ? "sel" : ""}" style="${caseVars(c)}" aria-label="${esc(c.name)}">${coverImg(c)}</button>`).join("")}</div></div>
       <div class="gal-info"><h3>${esc(sel.name)}</h3><p class="k">${esc(sel.kind)}</p><p>${esc(sel.summary)}</p><dl>${[["Role", sel.role], ["Client", sel.client], ["Platform", sel.platform], ["Year", sel.year], ["Duration", sel.duration]].filter(x => x[1]).map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl><button class="btn" data-open-case="${sel.id}">Open</button></div></div>`;
     else html = `<div class="masonry" role="list" aria-label="Projects">${cardsHTML()}</div>`;

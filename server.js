@@ -11,7 +11,7 @@ http.createServer((req, res) => {
   fs.readFile(file, (err, buf) => {
     if (err) { res.writeHead(404, { "content-type": "text/plain" }); return res.end("Not found"); }
     const ext = path.extname(file).toLowerCase();
-    res.writeHead(200, { "content-type": types[ext] || "application/octet-stream", "cache-control": ext === ".html" ? "no-cache" : "public, max-age=3600", "x-content-type-options": "nosniff" });
+    res.writeHead(200, { "content-type": types[ext] || "application/octet-stream", "cache-control": [".html", ".css", ".js"].includes(ext) ? "no-cache" : "public, max-age=3600", "x-content-type-options": "nosniff" });
     res.end(buf);
   });
 }).listen(port, () => console.log("Portfolio running on port " + port));
