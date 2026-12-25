@@ -1,20 +1,18 @@
 /*
-  Everything a visitor reads lives in this file.
-  Edit the text here; the layout and the "Mac" behaviour live in app.js.
+  Everything a visitor reads lives in this file. Layout and the Mac behaviour live in app.js.
 
-  MEDIA: drop files into /media and put their paths below (see README.md).
-  DRAFT NOTES: while `showDraftNotes` is true, yellow "draft" notes and empty
-  placeholder slots are shown. Set it to false once every case study has been
-  checked against the real project.
+  MEDIA: drop files into /media and set their paths below (see README.md).
+  DRAFT NOTES: while `showDraftNotes` is true, small "Draft" notes and empty screenshot slots show.
+  Set it to false once every case study has been checked against the real project.
 */
 window.PORTFOLIO = {
   showDraftNotes: true,
 
   media: {
-    portrait: "",        // e.g. "media/portrait.jpg"  (square, at least 600x600)
-    introVideo: "",      // e.g. "media/intro.mp4"     (about 1 minute)
-    introPoster: "",     // e.g. "media/intro-poster.jpg"
-    resumePdf: ""        // e.g. "media/Samiksha-Malge-Resume.pdf"
+    portrait: "",      // "media/portrait.jpg" (square, 800x800 or larger)
+    introVideo: "",    // "media/intro.mp4" (about 1 minute)
+    introPoster: "",   // "media/intro-poster.jpg"
+    resumePdf: ""      // "media/Samiksha-Malge-Resume.pdf"
   },
 
   person: {
@@ -25,17 +23,19 @@ window.PORTFOLIO = {
     city: "Bengaluru, India",
     timezone: "Asia/Kolkata",
     availability: "Open to Saudi Arabia and global opportunities",
+    headline: "Making digital products feel a little more human.",
     since: "Designing interfaces since August 2023.",
     intro: "I design products around how people think, work and interact. I’m a Product Designer focused on UX, product workflows and web applications, from understanding the problem to structuring journeys and designing intuitive experiences.",
     about: [
-      "I’m a product designer in Bengaluru working on SaaS products, web apps and responsive websites.",
+      "I’m a product designer in Bengaluru working on SaaS products, web apps and responsive websites. I like turning complex ideas into clear digital experiences across UX, product thinking and visual design.",
       "I’m comfortable taking work from requirements to final handoff, working closely with founders, clients and developers along the way."
     ],
     email: "samiksha.malge27@gmail.com",
     links: [
-      { label: "LinkedIn", url: "https://www.linkedin.com/in/samikshamalge", note: "Work history and updates" },
-      { label: "Dribbble", url: "https://dribbble.com/imsamiksha", note: "Selected screens and shots" },
-      { label: "Medium", url: "https://medium.com/@samiksha.malge27", note: "Writing about design" }
+      { label: "LinkedIn", url: "https://www.linkedin.com/in/samikshamalge", note: "Work history and updates", color: "#0a66c2" },
+      { label: "Dribbble", url: "https://dribbble.com/imsamiksha", note: "Shots and explorations", color: "#ea4c89" },
+      { label: "Medium", url: "https://medium.com/@samiksha.malge27", note: "Writing about design", color: "#1d1d1f" },
+      { label: "Instagram", url: "https://www.instagram.com/samiksha.designer", note: "Design, day to day", color: "#c13584" }
     ]
   },
 
@@ -46,152 +46,318 @@ window.PORTFOLIO = {
   ],
 
   experience: [
-    {
-      role: "Product Designer", org: "Continum", when: "Oct 2025 to now",
+    { role: "Product Designer", org: "Continum", when: "Oct 2025 to now",
       detail: "Full-time since October 2025. Contract from 2023 to mid-2025.",
-      points: [
-        "9 projects: 5 for clients, 4 internal. Contributed to 6 shipped.",
-        "More than 50 screens and pages.",
-        "Worked with founders, clients and developers from requirements to delivery."
-      ]
-    },
-    {
-      role: "UI/UX Designer", org: "ProfitEdge", when: "Aug to Dec 2023",
+      points: ["9 projects: 5 for clients, 4 internal. Contributed to 6 shipped.", "More than 50 screens and pages.", "Worked with founders, clients and developers from requirements to delivery."] },
+    { role: "UI/UX Designer", org: "ProfitEdge", when: "Aug to Dec 2023",
       detail: "Trading platform, now SharkFunded.",
-      points: ["Organised financial data into structured layouts, with wireframes, screen variations, components and interface states."]
-    }
+      points: ["Organised financial data into structured layouts, with wireframes, screen variations, components and interface states."] }
   ],
-
-  education: {
-    degree: "B.E. Computer Science and Engineering",
-    school: "Sri Krishna Institute of Technology, Bengaluru",
-    when: "2021 to 2025",
-    grade: "CGPA 9.01/10"
-  },
+  education: { degree: "B.E. Computer Science and Engineering", school: "Sri Krishna Institute of Technology, Bengaluru", when: "2021 to 2025", grade: "CGPA 9.01/10" },
 
   skills: [
     { group: "Product design", items: ["UI/UX", "User flows", "Journey mapping", "Information architecture", "Interaction design"] },
     { group: "Process", items: ["User research", "Wireframing", "Prototyping", "Usability testing", "Design systems", "Handoff"] },
-    { group: "Web", items: ["Responsive design", "Landing pages", "Typography", "Visual design", "CMS"] }
+    { group: "Web", items: ["Responsive design", "Landing pages", "CRO", "Typography", "Visual design", "CMS"] }
   ],
   tools: [
-    { name: "Figma", use: "Product design, prototyping, components" },
-    { name: "Framer", use: "Websites, CMS and responsive builds" },
-    { name: "Canva", use: "Visual assets" },
-    { name: "Shopify", use: "Store pages" },
-    { name: "AI tools", use: "Research, ideation, content, rapid prototyping and automation" }
+    { name: "Figma", use: "Product design, prototyping, components", color: "#a259ff" },
+    { name: "Framer", use: "Websites, CMS and responsive builds", color: "#0055ff" },
+    { name: "Canva", use: "Visual assets", color: "#00c4cc" },
+    { name: "Shopify", use: "Store pages", color: "#5e8e3e" },
+    { name: "AI tools", use: "Research, ideation, content, rapid prototyping and automation", color: "#ff7a59", short: "AI" }
   ],
   process: ["Understand the problem", "Map users and flows", "Wireframe", "Prototype", "Test", "Design system and handoff"],
 
-  /* Case studies. `draft: true` shows the yellow note while showDraftNotes is on. */
+  /*
+    Case studies. Each opens in its own window. Fields left out are not shown.
+    Images live in img/<id>/. `dark: 1` on a screen means a <file>-dark.jpg twin exists.
+  */
   cases: [
     {
-      id: "fullbound", name: "Fullbound", tag: "Customer acquisition · Product UX",
-      short: "Customer acquisition platform, at Continum",
-      role: "Product Designer", platform: "Web app and website", where: "Continum",
-      colors: ["#1f5135", "#5fae6e"], featured: "wide",
-      brief: "Outbound sales, paid acquisition and conversion tracking needed to work as one product with a website that explains it.",
-      did: "Designed the website and product interfaces for lead generation, LinkedIn outreach, paid advertising and conversion tracking, including page layouts and user flows.",
-      overview: "A customer acquisition platform covering lead generation, LinkedIn outreach, paid advertising and conversion tracking. I worked on the website and the product interfaces.",
-      users: "Sales and marketing teams running outbound and paid campaigns.",
-      flow: ["Set up campaign", "Find leads", "Run outreach and ads", "Track conversions", "Adjust"],
+      id: "fullbound", name: "Fullbound",
+      kind: "Product design · SaaS", tag: "Customer acquisition · Product UX",
+      tagline: "One place to win, run and grow an agency’s clients.",
+      summary: "A CRM and growth platform for agencies and sales teams: leads, pipeline, follow-up, content, proposals, invoices and reports in one product, plus the website that explains it.",
+      role: "Product Designer", client: "Continum (in-house product)", platform: "Web app and website",
+      services: ["Product design", "UX flows", "Design system", "Website design", "CRO"],
+      colors: { a: "#0f2a1d", b: "#2f6b45", accent: "#7bd88f" },
+      hero: { img: "img/fullbound/new-look-my-day.jpg", caption: "The new look: My day, with calls as paper cards and the open pipeline on a metal card." },
+      overview: "Outbound sales, paid acquisition and conversion tracking needed to work as one product. I designed the product interfaces and the website: page layouts, user flows and the patterns that hold leads, campaigns and results together.",
+      challenge: "Several channels can feel like separate tools. People needed one structure for campaigns, leads and results, and a first run that gets an agency working on day one.",
+      approach: [
+        { t: "One structure", d: "Shared navigation and patterns for leads, pipeline, follow-up and reports." },
+        { t: "Status first", d: "Lead with what needs attention, then let people open the detail." },
+        { t: "Steps, not forms", d: "Setup as ordered questions, with a review before anything goes live." },
+        { t: "A real desk", d: "The new look turns the day into objects: paper call cards, a metal pipeline card and a dock of apps." }
+      ],
+      onboarding: {
+        title: "Welcome and onboarding, in the new look",
+        intro: "Agency setup runs as a short conversation. In dark mode each question sits on one frosted card over the app’s photo backdrop, with one blue button under the answers. It opens with a hello, explains why agencies use Fullbound, and closes with a handwritten letter from the team.",
+        steps: [
+          ["Hello", "Run your agency in one place."],
+          ["You", "Let’s start with you."],
+          ["Sign in", "Enter the code."],
+          ["Agency", "Name the agency."],
+          ["Team size", "How big is your team?"],
+          ["AI setup", "Now let your AI set it up."],
+          ["First client", "Add your first client."],
+          ["Team", "Bring your team."],
+          ["Why Fullbound", "Why agencies run on Fullbound."],
+          ["Letter", "Glad you’re here. Take the 2-minute tour."]
+        ],
+        slots: ["Welcome screen", "Let’s start with you", "Why agencies run on Fullbound", "The letter from the team"]
+      },
+      palette: {
+        title: "New look tokens, light",
+        swatches: [["Page", "#F3F2EE"], ["Panel line", "#E5E3DE"], ["Text", "#171717"], ["Muted", "#66635C"], ["Blue", "#2563EB"], ["Felt", "#1F3D2C"]]
+      },
+      flow: ["Lead comes in", "Qualify", "Book the call", "Follow up", "Propose and bill", "Report"],
       problems: [
         ["Several channels can feel like separate tools.", "One navigation structure and shared patterns for campaigns, leads and results."],
-        ["Campaign setup asks for many decisions at once.", "Break setup into ordered steps with a review before launch."],
-        ["Raw numbers do not tell a user what to do next.", "Lead with conversion status, then let people open the detail."],
-        ["Visitors need to understand a broad product quickly.", "Organise website pages by use: outbound sales, paid acquisition and conversion."]
+        ["Setup asks for many decisions at once.", "Ordered steps with a review before launch."],
+        ["Raw numbers don’t say what to do next.", "Lead with status and call out what stands out, in words."],
+        ["Visitors need to understand a broad product quickly.", "Website pages organised by use: outbound, paid acquisition and conversion."]
+      ],
+      screens: [
+        { file: "sales-3", dark: 1, title: "Home", text: "The day at a glance: the next call, today’s to-dos and the pipeline." },
+        { file: "sales-2", dark: 1, title: "Leads board", text: "Leads as cards, one column per stage, with value and owner." },
+        { file: "sales-1", dark: 1, title: "Leads list", text: "A dense table with saved views, filters and stage chips." },
+        { file: "outreach-2", dark: 1, title: "Forms", text: "A form builder with a live preview of what a lead sees." },
+        { file: "outreach-1", dark: 1, title: "Sequences", text: "Email follow-up steps, enrolment and a preview as a chosen lead." },
+        { file: "content-calendar-1", dark: 1, title: "Content calendar", text: "Posts planned across channels on a month view." },
+        { file: "documents-1", dark: 1, title: "Proposals and invoices", text: "Proposals, invoices and their status in one place." },
+        { file: "reports-1", dark: 1, title: "Reports", text: "Leads, bookings, show rate and wins, with what stands out in words." },
+        { file: "client-reports-1", dark: 1, title: "Client reports", text: "A period report written for a client, ready to share." }
       ],
       ui: "Reusable tables, filters, status labels and cards. A clear type hierarchy and one primary action per screen.",
       states: "No campaigns yet, loading data, a disconnected account and a failed send.",
-      lean: ["Outbound and paid work is hard to follow across channels.", "More campaigns launched and reviewed in one place", "see what is working without switching tools", "a shared campaign and conversion view", "Users want one place for all channels.", "Five user interviews and a clickable prototype."],
-      /* Screens from the Fullbound product, shown with its sample workspace data. */
+      note: "Screens show the product with its sample workspace data.",
+      draft: true
+    },
+    {
+      id: "clientx", name: "ClientX",
+      kind: "Product design · B2B SaaS", tag: "B2B SaaS · Lead qualification and sales workflows",
+      tagline: "Talk to people already interested in your product.",
+      summary: "An inbound conversion engine: an embeddable AI chat widget qualifies website visitors and books meetings, and a dashboard holds the people, pipeline, conversations and results.",
+      role: "Product Designer", client: "Continum (in-house tool)", platform: "Web app, website widget and browser extension",
+      services: ["Product design", "Workflows", "Dashboard UI", "Widget UI"],
+      colors: { a: "#e9e6dd", b: "#d6cfbd", accent: "#3A5BC8", light: 1 },
+      hero: { img: "img/clientx/overview.jpg", caption: "Overview: visitors, pipeline, conversations and leads at a glance." },
+      overview: "Teams needed to qualify leads, book demos and manage what came in. I designed product workflows and interfaces for lead qualification, demo booking and lead management.",
+      challenge: "Qualified leads can be lost between the chat, the booking and the follow-up. Everything a team needs about a lead had to sit in one place, and the numbers had to agree on every screen.",
+      approach: [
+        { t: "Short qualification", d: "Ask only what affects routing, in short steps." },
+        { t: "Book while warm", d: "Move qualified visitors straight to available times." },
+        { t: "One lead view", d: "Answers, bookings and history together." },
+        { t: "Numbers that agree", d: "Conversations, leads and meetings reconcile across the app." }
+      ],
+      palette: {
+        title: "Product tokens",
+        swatches: [["Paper", "#E9E6DD"], ["Card", "#FCFBF6"], ["Ink", "#262420"], ["Muted", "#8B8678"], ["Line", "#DAD5C9"], ["Accent", "#3A5BC8"]],
+        type: "Schibsted Grotesk for headings, Hanken Grotesk for text and Fraunces for serif moments."
+      },
+      flow: ["Visitor arrives", "AI chat qualifies", "Book a meeting", "Assign owner", "Follow up"],
+      problems: [
+        ["Long qualification forms lose people.", "A conversation that asks only what affects routing."],
+        ["Booking can feel disconnected from qualification.", "Qualified leads go straight to available slots."],
+        ["Teams miss which lead needs attention.", "Intent, owner and next action on every row, with filters."],
+        ["Details get scattered.", "One lead view holding answers, bookings and history."]
+      ],
       screens: [
-        { file: "sales-3", title: "Home", text: "The day at a glance: the next call, today's to-dos and the pipeline." },
-        { file: "sales-2", title: "Leads pipeline", text: "Leads as cards on a board, one column per stage, with value and owner." },
-        { file: "sales-1", title: "Leads list", text: "The same leads as a dense table with saved views, filters and stage chips." },
-        { file: "outreach-2", title: "Forms", text: "A form builder with a live preview of what a lead sees." },
-        { file: "outreach-1", title: "Sequences", text: "Email follow-up steps, enrolment and a preview as a chosen lead." },
-        { file: "content-calendar-1", title: "Content calendar", text: "Posts planned across channels on a month view." },
-        { file: "documents-1", title: "Proposals and invoices", text: "Proposals, invoices and their status in one place." },
-        { file: "reports-1", title: "Reports", text: "Lead, booking, show and win figures, with what stands out called out in words." },
-        { file: "client-reports-1", title: "Client reports", text: "A period report written for a client, ready to share." }
+        { file: "people", title: "People", text: "Every lead with source, intent and fit, plus enrichment and export." },
+        { file: "conversations", title: "Conversations", text: "Real chats scored by buying intent, with visitor details beside them." },
+        { file: "pipeline", title: "Pipeline", text: "Deals across stages that update from conversations and calls." },
+        { file: "analytics", title: "Analytics", text: "Conversion rate, deal size, time to lead and leads by source." }
+      ],
+      ui: "Warm paper surfaces, status colours backed by text labels, compact rows for scanning and clear form errors.",
+      states: "Unqualified lead, no available slots, a rescheduled demo, no visitors right now and an empty pipeline.",
+      note: "Names and emails in these screens are replaced with sample ones.",
+      draft: true
+    },
+    {
+      id: "skit", name: "SKIT", live: "https://skit.org.in",
+      kind: "Website design · Education", tag: "Education · Website UX",
+      tagline: "A redesign that makes institutional information easier to find.",
+      summary: "The website for Sri Krishna Institute of Technology, Bengaluru: admissions, departments, placements, events and news, designed and built in Framer with a CMS the institute updates itself.",
+      role: "Product Designer, design and Framer build", client: "SKIT Bengaluru", platform: "Responsive website",
+      services: ["Information architecture", "Website design", "Framer build", "CMS"],
+      colors: { a: "#0f3b2a", b: "#2c7a57", accent: "#9ee6b8" },
+      hero: { img: "img/skit/home.jpg", caption: "The home page, with admissions and courses one tap away." },
+      overview: "The institute needed a responsive site it could update itself. I designed and built it in Framer: page layouts, navigation, responsive design and the CMS.",
+      challenge: "An institute holds a lot of information for very different visitors: prospective students, parents, current students and staff. It was spread out and hard to read on phones.",
+      approach: [
+        { t: "Navigation by task", d: "Grouped around what visitors come to do: apply, explore courses, check placements." },
+        { t: "Phone first", d: "Single column layouts, short sections and a simple menu." },
+        { t: "CMS templates", d: "Collections for departments, events and news that repeat without a redesign." },
+        { t: "Proof up front", d: "Placements and recruiters on the home page, where families look first." }
+      ],
+      facts: [["50+", "website pages"], ["7", "programs, each with its own page"], ["1", "CMS the institute updates itself"]],
+      flow: ["Land", "Choose a section", "Find programme or notice", "Act or contact"],
+      problems: [
+        ["Institutes hold a lot of information for different audiences.", "Navigation grouped around what visitors come to do."],
+        ["Dense pages are hard to read on phones.", "Single column layouts, short sections and a simple menu."],
+        ["Updates shouldn’t need a redesign.", "CMS collections and templates for content that repeats."]
+      ],
+      screens: [
+        { file: "placements", title: "Placements", text: "Outcomes and recruiters, where families look first." },
+        { file: "programs", title: "Programs", text: "Each department as a large image card leading to its own page." },
+        { file: "programs-2", title: "Programs, continued", text: "A grid that keeps seven programs easy to scan." }
+      ],
+      ui: "A consistent grid, readable body text, strong contrast and repeatable page sections.",
+      states: "Long titles, missing images, empty notice lists and small screens.",
+      draft: true
+    },
+    {
+      id: "continum", name: "Continum", live: "https://continum.in",
+      kind: "Web design · Studio", tag: "Brand-led website · Responsive",
+      tagline: "A digital home for a studio with three ways to work.",
+      summary: "The website for Continum, a product, design and growth studio for startups: its services, selected work, its own tool ClientX and the tools it builds with.",
+      role: "Website design", client: "Continum", platform: "Responsive website",
+      services: ["Website design", "Visual direction", "Responsive design"],
+      colors: { a: "#0a0a0a", b: "#5a0b0b", accent: "#ff453a" },
+      hero: { img: "img/continum/home.jpg", caption: "“We build it, then we make it grow.”" },
+      overview: "Continum runs design, AI development and growth as one studio, and builds its own products. The site had to explain three services without feeling like three agencies.",
+      challenge: "Three disciplines, shipped work and an in-house tool all compete for the first screen. The site needed one clear story and a confident, brand-led feel.",
+      approach: [
+        { t: "One story", d: "A single headline, then services, proof and the tool, in that order." },
+        { t: "Services as a system", d: "Design, AI development and Fullbound side by side, each with its own proof." },
+        { t: "Work as proof", d: "Shipped sites shown large, right after the services." },
+        { t: "Bold and dark", d: "A red glow on black that stays readable at every size." }
+      ],
+      flow: ["Land", "Understand the studio", "See the work", "Start a project"],
+      screens: [
+        { file: "services", title: "Services", text: "One studio, three ways to work, each with its own process and proof." },
+        { file: "work", title: "Selected work", text: "Shipped products and sites as large cards." },
+        { file: "tool", title: "Our tool", text: "ClientX introduced inside the studio’s story." }
       ],
       draft: true
     },
     {
-      id: "clientx", name: "ClientX", tag: "B2B SaaS · Lead qualification and sales workflows",
-      short: "B2B SaaS, at Continum",
-      role: "Product Designer", platform: "Web app", where: "Continum",
-      colors: ["#4b3fd6", "#8b7cf6"], featured: "wide",
-      brief: "Teams needed to qualify leads, book demos and manage what came in.",
-      did: "Designed product workflows and interfaces for lead qualification, demo booking and lead management.",
-      overview: "Product interfaces for a B2B SaaS covering lead qualification, demo booking and lead management.",
-      users: "Sales teams handling inbound leads, and prospects booking a demo.",
-      flow: ["Lead arrives", "Qualify", "Book demo", "Assign owner", "Follow up"],
-      problems: [
-        ["Long qualification forms lose people.", "Ask only what affects routing and group the questions in short steps."],
-        ["Booking can feel disconnected from qualification.", "Move qualified leads straight to available time slots."],
-        ["Teams can miss which lead needs attention.", "A lead list with status, owner and next action, plus filters."],
-        ["Details get scattered.", "One lead view holding answers, bookings and history."]
+      id: "sailtech", name: "Sail", year: "2026", live: "https://sailtech.ai",
+      kind: "Website design · AI SaaS", tag: "Hospitality AI · SaaS website",
+      tagline: "Turning a complex AI offering into a clear, approachable story.",
+      summary: "The website for Sail (Sailtech AI), a New York company that grows direct bookings for independent hotels and local visibility for restaurants.",
+      role: "UX/UI design", client: "Sailtech AI, New York", platform: "SaaS website", duration: "2 weeks",
+      services: ["UX/UI design", "Website design", "Responsive design"],
+      colors: { a: "#062a4f", b: "#0b4a86", accent: "#7cc4ff" },
+      hero: { img: "img/sailtech/home.jpg", caption: "“De-risk your direct channel.”" },
+      overview: "The client needed a site that could explain its technology without overwhelming visitors, and guide them from the first scroll to booking a call.",
+      challenge: "The product was highly technical, and many visitors left before understanding what it did or who it was for.",
+      approach: [
+        { t: "Two audiences", d: "Separate paths for hoteliers and restaurateurs, each with the detail it needs." },
+        { t: "Simpler messaging", d: "Lead with the outcome, then explain how it works." },
+        { t: "Clear products", d: "Three products as three plain cards." },
+        { t: "One next step", d: "A clear call to action on every section." }
       ],
-      ui: "Consistent status colours backed by text labels, compact rows for scanning and clear form errors.",
-      states: "Unqualified lead, no available slots, rescheduled demo and empty pipeline.",
-      lean: ["Qualified leads can be lost between forms, booking and follow up.", "More qualified visitors booking a demo", "book a time as soon as they qualify", "scheduling inside the qualification flow", "People will answer questions before seeing time slots.", "Compare a short and a long form prototype with users."],
-      wire: "form", screens: [], draft: true
+      flow: ["Land", "Pick hotel or restaurant", "Understand the product", "Book a call"],
+      screens: [
+        { file: "audiences", title: "Two audiences", text: "Hoteliers and restaurateurs each get their own path." },
+        { file: "products", title: "Products", text: "Pay per Stay, Reach and Maps as three plain cards." },
+        { file: "markets", title: "Live in multiple markets", text: "A map that makes reach tangible." }
+      ],
+      draft: true
     },
     {
-      id: "skit", name: "SKIT", tag: "Education · Website UX",
-      short: "Institutional website",
-      role: "Product Designer, design and Framer build", platform: "Responsive website", where: "Client project",
-      colors: ["#7a6a5c", "#c9b8a6"], featured: "row",
-      brief: "The institute needed a responsive site it could update itself.",
-      did: "Designed and built it in Framer: page layouts, navigation, responsive design and CMS.",
-      overview: "The institutional website, designed and developed in Framer with page layouts, navigation, responsive design and CMS.",
-      users: "Prospective students, parents, current students and staff.",
-      flow: ["Land", "Choose a section", "Find programme or notice", "Act or contact"],
-      problems: [
-        ["Institutes hold a lot of information for different audiences.", "Group navigation around what visitors come to do."],
-        ["Dense pages are hard to read on phones.", "Single column layouts, short sections and a simple menu."],
-        ["Updates should not require a redesign.", "CMS collections and templates for content that repeats."]
+      id: "stagejoy", name: "StageJoy", year: "2026", live: "https://stagejoy.com",
+      kind: "Website design · Real estate", tag: "Website design · Premium visual direction",
+      tagline: "A website designed to let the spaces do the talking.",
+      summary: "A multi-page website for StageJoy, a San Diego home staging company, presenting its services, packages and recent work.",
+      role: "UX/UI Designer and Framer Developer", client: "StageJoy, San Diego", platform: "Multi-page website",
+      services: ["Website structure", "Page layouts", "Visual direction", "Responsive design", "Framer build"],
+      colors: { a: "#2a221b", b: "#8a6a45", accent: "#e8c79b" },
+      hero: { img: "img/stagejoy/home.jpg", caption: "“We create the feeling that sells a home.”" },
+      overview: "StageJoy is a home staging brand. The site needed to present its services through a polished digital experience while staying easy to explore.",
+      challenge: "Showcase the brand and its work while keeping the site easy to explore for agents and sellers.",
+      approach: [
+        { t: "Photography first", d: "Large, calm imagery so the rooms sell the service." },
+        { t: "Clear packages", d: "Three tiers with what’s included, so pricing never surprises." },
+        { t: "Before and after", d: "A slider that shows the change in one gesture." },
+        { t: "Premium type", d: "An elegant serif for feeling, a clean sans for facts." }
       ],
-      ui: "A consistent grid, readable body text, strong contrast and repeatable page sections.",
-      states: "Long titles, missing images, empty notice lists and small screens.",
-      lean: ["Visitors struggle when institute information is spread out.", "More visitors finding information without calling the office", "find what they need on a phone", "task based navigation", "Our menu labels match how visitors think.", "A tree test with students and parents."],
-      wire: "site", screens: [], draft: true
+      flow: ["Land", "See the work", "Compare packages", "Request a quote"],
+      screens: [
+        { file: "gallery", title: "Recent work", text: "A wall of staged rooms right under the hero." },
+        { file: "services", title: "Services", text: "Full, partial and vacation rental staging as an accordion." },
+        { file: "before-after", title: "Before and after", text: "A slider that shows the transformation in one gesture." }
+      ],
+      draft: true
     },
     {
-      id: "profitedge", name: "ProfitEdge", tag: "Trading · Product UX",
-      short: "Trading platform, Aug to Dec 2023 (now SharkFunded)",
-      role: "UI/UX Designer", platform: "Trading platform", where: "ProfitEdge",
-      colors: ["#0f3d2e", "#2f8f68"], featured: "row",
-      brief: "Financial information had to be easy to read and move through.",
-      did: "Organised data into structured layouts, and made wireframes, screen variations, components and interface states.",
-      overview: "Interfaces for a trading platform, now SharkFunded. I organised financial information, made wireframes and variations, and designed components and states.",
-      users: "Traders checking their accounts and activity.",
+      id: "marcadot", name: "Marcadot", year: "2025",
+      kind: "Website design · Marketing agency", tag: "Brand website · Visual direction",
+      tagline: "A bold, expressive site for a youth and experiential marketing agency.",
+      summary: "A brand website for Marcadot, a youth and experiential marketing agency in Canada. The site isn’t live yet.",
+      role: "Website design", client: "Marcadot, Canada", platform: "Responsive website", duration: "7 days",
+      services: ["UX/UI design", "Website design", "Visual direction", "Responsive design"],
+      colors: { a: "#0b0b0b", b: "#2b2b16", accent: "#ffd60a" },
+      hero: { img: "img/marcadot/home.jpg", caption: "“We build experiences that stick.”" },
+      overview: "Marcadot needed a website that presents its offering professionally while establishing a distinctive digital identity, as energetic and creative as the campaigns it runs.",
+      challenge: "Balance brand expression with usability, so visitors understand the offering quickly.",
+      approach: [
+        { t: "Visual direction", d: "A consistent visual language: editorial serif, black and a yellow accent." },
+        { t: "UX structure", d: "Information organised around the visitor journey." },
+        { t: "Interface system", d: "Typography, spacing and content blocks that repeat." },
+        { t: "Responsive", d: "A consistent experience across screen sizes." }
+      ],
+      flow: ["Land", "Feel the brand", "See what they offer", "Book a call"],
+      screens: [
+        { file: "cover", title: "Campaign wall", text: "Real activations as the backdrop for the brand." },
+        { file: "own-attention", title: "Own attention", text: "A full-bleed statement that closes the story." }
+      ],
+      draft: true
+    },
+    {
+      id: "ukgroups", name: "UK Groups",
+      kind: "Website design · Real estate", tag: "Real estate · Website design",
+      tagline: "Build your legacy in the heart of Hubballi-Dharwad.",
+      summary: "The website for UK Groups, a real estate developer in Hubballi and Dharwad: residential plots, gated farmlands and an integrated township.",
+      role: "Website design", client: "UK Groups, Hubballi-Dharwad", platform: "Responsive website",
+      services: ["Website design", "Visual direction", "Responsive design"],
+      colors: { a: "#1a0d08", b: "#6b2a12", accent: "#ff9a5a" },
+      hero: { img: "img/ukgroups/home.jpg", caption: "A night view of the city sets the tone for a local developer." },
+      overview: "UK Groups sells plots, farmland and a township to home buyers and investors. The site had to build trust fast and make projects easy to compare.",
+      challenge: "A lot of project detail (plot sizes, approvals, locations, amenities) had to stay readable, and trust had to come before any sales message.",
+      approach: [
+        { t: "Trust first", d: "Recognition and plain numbers right after the hero." },
+        { t: "Offer by intent", d: "Plots, farmland and township as three clear paths." },
+        { t: "Projects as cards", d: "Location, plot count and type on every card." },
+        { t: "One next step", d: "Site visits and enquiries always within reach." }
+      ],
+      flow: ["Land", "Trust the developer", "Pick a project", "Book a site visit"],
+      screens: [
+        { file: "recognition", title: "Recognition", text: "Awards shown as tilted photo cards." },
+        { file: "numbers", title: "In numbers", text: "Key figures in four calm tiles." },
+        { file: "township", title: "The township", text: "A full-width film of the flagship project." }
+      ],
+      draft: true
+    },
+    {
+      id: "profitedge", name: "ProfitEdge", year: "2023",
+      kind: "Product UX · Trading", tag: "Trading · Product UX",
+      tagline: "Financial information that’s easy to read and move through.",
+      summary: "Interfaces for a trading platform, now SharkFunded.",
+      role: "UI/UX Designer", client: "ProfitEdge (now SharkFunded)", platform: "Trading platform", duration: "Aug to Dec 2023",
+      services: ["Wireframes", "Screen variations", "Components", "Interface states"],
+      colors: { a: "#071f17", b: "#1d6b4c", accent: "#5fd39a" },
+      wire: "table",
+      overview: "I organised financial information into structured layouts, made wireframes and screen variations, and designed components and interface states.",
+      challenge: "Financial screens carry many values at once, and people compare them quickly.",
+      approach: [
+        { t: "Group and rank", d: "Related figures together, the most used first." },
+        { t: "Not colour alone", d: "Gains and losses carry signs and labels too." },
+        { t: "Comparable numbers", d: "Right aligned, equal width digits, consistent units." },
+        { t: "Every state", d: "Default, hover, disabled, loading and error." }
+      ],
       flow: ["Sign in", "View account", "Read performance", "Inspect detail", "Take action"],
-      problems: [
-        ["Financial screens carry many values at once.", "Group related figures and place the most used ones first."],
-        ["Gains and losses must not rely on colour alone.", "Pair colour with signs and labels."],
-        ["People compare numbers quickly.", "Right aligned figures, equal width digits and consistent units."],
-        ["Actions can behave differently by context.", "Design default, hover, disabled, loading and error states."]
-      ],
+      screens: [],
       ui: "Structured tables, summary cards, consistent spacing and reusable components.",
       states: "New account, delayed data, rejected action and very large values.",
-      lean: ["Dense financial data slows people down.", "Fewer errors and support questions about account data", "understand their position quickly", "a summary view with detail on demand", "Traders agree on which figures matter most.", "Ask traders to rank figures, then test a prototype."],
-      wire: "table", screens: [], draft: true
+      draft: true
     }
   ],
 
-  /* Extra shots for the Design Archive. Add { title, src } items; empty src shows a slot while drafts are on. */
-  archive: [
-    { title: "Fullbound website", src: "" },
-    { title: "ClientX lead management", src: "" },
-    { title: "ClientX demo booking", src: "" },
-    { title: "SKIT website", src: "" },
-    { title: "ProfitEdge trading screens", src: "" }
-  ],
-
-  /* Messages app: quick questions and answers, all in Samiksha's words. */
+  /* Messages app: quick questions and answers, in Samiksha's words. */
   qa: [
     ["Are you open to work?", "I’m a Product Designer at Continum, and I’m open to opportunities in Saudi Arabia and globally. Email me if you have a role in mind."],
     ["What do you design?", "SaaS products, web apps, websites and landing pages."],
