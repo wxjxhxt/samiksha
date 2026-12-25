@@ -9,10 +9,10 @@ window.PORTFOLIO = {
   showDraftNotes: true,
 
   media: {
-    portrait: "",      // "media/portrait.jpg" (square, 800x800 or larger)
+    portrait: "media/portrait.jpg",
     introVideo: "",    // "media/intro.mp4" (about 1 minute)
     introPoster: "",   // "media/intro-poster.jpg"
-    resumePdf: ""      // "media/Samiksha-Malge-Resume.pdf"
+    resumePdf: "media/Samiksha-Malge-Resume.pdf"
   },
 
   person: {
@@ -75,12 +75,24 @@ window.PORTFOLIO = {
   */
   cases: [
     {
-      id: "fullbound", name: "Fullbound",
+      id: "fullbound", name: "Fullbound", year: "2026", live: "https://gofullbound.com",
       kind: "Product design · SaaS", tag: "Customer acquisition · Product UX",
       tagline: "One place to win, run and grow an agency’s clients.",
       summary: "A CRM and growth platform for agencies and sales teams: leads, pipeline, follow-up, content, proposals, invoices and reports in one product, plus the website that explains it.",
-      role: "Product Designer", client: "Continum (in-house product)", platform: "Web app and website",
+      role: "Product Designer (product), Web Designer and Framer Developer (website)", client: "Continum (in-house product)", platform: "Web app and website",
       services: ["Product design", "UX flows", "Design system", "Website design", "CRO"],
+      myRole: "I worked on the product’s interface design and user workflows, and on the website’s experience, visual design and Framer build.",
+      scope: ["Lead management experience", "Dashboard and information hierarchy", "User flows and interface layouts", "Product interaction design", "Website information architecture", "Service positioning and content presentation", "Conversion-focused page layouts", "Responsive design and Framer implementation"],
+      outcome: "A structured CRM experience that makes lead management and acquisition workflows easier to navigate, and a B2B website that explains Fullbound’s offering and guides visitors towards booking a call.",
+      website: {
+        title: "The website",
+        intro: "Fullbound is Continum’s customer acquisition platform and growth partner. The site had to explain several acquisition services without overwhelming visitors, so each section answers one question: what Fullbound does, how it works, and what results look like, with one action, booking a call, repeated throughout.",
+        shots: [
+          { src: "img/fullbound/site-home.jpg", title: "Home", text: "One audience, one promise and one action above the fold." },
+          { src: "img/fullbound/site-services.jpg", title: "Services as one system", text: "Each acquisition service as its own card, framed as parts of one system." },
+          { src: "img/fullbound/site-results.jpg", title: "Results", text: "Proof in plain figures, right after the services." }
+        ]
+      },
       colors: { a: "#0f2a1d", b: "#2f6b45", accent: "#7bd88f" },
       hero: { img: "img/fullbound/new-look-my-day.jpg", caption: "The new look: My day, with calls as paper cards and the open pipeline on a metal card." },
       overview: "Outbound sales, paid acquisition and conversion tracking needed to work as one product. I designed the product interfaces and the website: page layouts, user flows and the patterns that hold leads, campaigns and results together.",
@@ -150,6 +162,8 @@ window.PORTFOLIO = {
       summary: "An inbound conversion engine: an embeddable AI chat widget qualifies website visitors and books meetings, and a dashboard holds the people, pipeline, conversations and results.",
       role: "Product Designer", client: "Continum (in-house tool)", platform: "Web app, website widget and browser extension",
       services: ["Product design", "Workflows", "Dashboard UI", "Widget UI"],
+      myRole: "I designed product workflows and interfaces for lead qualification, demo booking and lead management, across the dashboard and the website chat widget.",
+      scope: ["Lead qualification flow", "Demo booking", "Lead management and the lead view", "Pipeline and conversations", "Analytics", "Dashboard information hierarchy", "Widget UI"],
       colors: { a: "#e9e6dd", b: "#d6cfbd", accent: "#3A5BC8", light: 1 },
       hero: { img: "img/clientx/overview.jpg", caption: "Overview: visitors, pipeline, conversations and leads at a glance." },
       overview: "Teams needed to qualify leads, book demos and manage what came in. I designed product workflows and interfaces for lead qualification, demo booking and lead management.",
@@ -184,12 +198,15 @@ window.PORTFOLIO = {
       draft: true
     },
     {
-      id: "skit", name: "SKIT", live: "https://skit.org.in",
+      id: "skit", name: "SKIT", year: "2025", live: "https://skit.org.in",
       kind: "Website design · Education", tag: "Education · Website UX",
       tagline: "A redesign that makes institutional information easier to find.",
       summary: "The website for Sri Krishna Institute of Technology, Bengaluru: admissions, departments, placements, events and news, designed and built in Framer with a CMS the institute updates itself.",
-      role: "Product Designer, design and Framer build", client: "SKIT Bengaluru", platform: "Responsive website",
+      role: "UX/UI Designer and Framer Developer", client: "Sri Krishna Institute of Technology, Bengaluru", platform: "Responsive website",
       services: ["Information architecture", "Website design", "Framer build", "CMS"],
+      myRole: "I worked on the UX, the website design and the Framer build, including the CMS the institute uses to update its own pages.",
+      scope: ["Information architecture", "Website navigation and page structure", "Responsive layouts", "CMS-driven pages", "Framer implementation"],
+      outcome: "A live institutional website spanning more than 50 pages, designed to make information easier to discover and navigate.",
       colors: { a: "#0f3b2a", b: "#2c7a57", accent: "#9ee6b8" },
       hero: { img: "img/skit/home.jpg", caption: "The home page, with admissions and courses one tap away." },
       overview: "The institute needed a responsive site it could update itself. I designed and built it in Framer: page layouts, navigation, responsive design and the CMS.",
@@ -217,12 +234,15 @@ window.PORTFOLIO = {
       draft: true
     },
     {
-      id: "continum", name: "Continum", live: "https://continum.in",
+      id: "continum", name: "Continum", year: "2026", live: "https://continum.in",
       kind: "Web design · Studio", tag: "Brand-led website · Responsive",
       tagline: "A digital home for a studio with three ways to work.",
-      summary: "The website for Continum, a product, design and growth studio for startups: its services, selected work, its own tool ClientX and the tools it builds with.",
-      role: "Website design", client: "Continum", platform: "Responsive website",
+      summary: "The website for Continum, a martech company working across growth, digital products and customer acquisition: its services, selected work, its own tool ClientX and the tools it builds with.",
+      role: "Brand and Web Designer", client: "Continum", platform: "Responsive website",
       services: ["Website design", "Visual direction", "Responsive design"],
+      myRole: "I worked on the website’s visual direction, its structure and the Framer build.",
+      scope: ["Website structure and information hierarchy", "Page layouts and visual design", "Responsive experiences", "Framer development"],
+      outcome: "A unified digital presence that brings Continum’s offerings together under one brand.",
       colors: { a: "#0a0a0a", b: "#5a0b0b", accent: "#ff453a" },
       hero: { img: "img/continum/home.jpg", caption: "“We build it, then we make it grow.”" },
       overview: "Continum runs design, AI development and growth as one studio, and builds its own products. The site had to explain three services without feeling like three agencies.",
@@ -248,6 +268,9 @@ window.PORTFOLIO = {
       summary: "The website for Sail (Sailtech AI), a New York company that grows direct bookings for independent hotels and local visibility for restaurants.",
       role: "UX/UI design", client: "Sailtech AI, New York", platform: "SaaS website", duration: "2 weeks",
       services: ["UX/UI design", "Website design", "Responsive design"],
+      myRole: "I designed the site’s UX and UI over two weeks, from the structure of the two audience paths to the final responsive layouts.",
+      scope: ["Messaging structure", "Audience paths for hotels and restaurants", "Product presentation", "Page layouts and visual design", "Responsive design"],
+      outcome: "A live site at sailtech.ai that explains the product to two audiences and leads each one to booking a call.",
       colors: { a: "#062a4f", b: "#0b4a86", accent: "#7cc4ff" },
       hero: { img: "img/sailtech/home.jpg", caption: "“De-risk your direct channel.”" },
       overview: "The client needed a site that could explain its technology without overwhelming visitors, and guide them from the first scroll to booking a call.",
@@ -273,6 +296,9 @@ window.PORTFOLIO = {
       summary: "A multi-page website for StageJoy, a San Diego home staging company, presenting its services, packages and recent work.",
       role: "UX/UI Designer and Framer Developer", client: "StageJoy, San Diego", platform: "Multi-page website",
       services: ["Website structure", "Page layouts", "Visual direction", "Responsive design", "Framer build"],
+      myRole: "I worked on the website design and the Framer build, from the site structure to the final responsive pages.",
+      scope: ["Website structure and page layouts", "Visual direction", "Responsive design", "Framer implementation"],
+      outcome: "A cohesive multi-page website presenting the brand, its packages and its recent work, live at stagejoy.com.",
       colors: { a: "#2a221b", b: "#8a6a45", accent: "#e8c79b" },
       hero: { img: "img/stagejoy/home.jpg", caption: "“We create the feeling that sells a home.”" },
       overview: "StageJoy is a home staging brand. The site needed to present its services through a polished digital experience while staying easy to explore.",
@@ -298,6 +324,9 @@ window.PORTFOLIO = {
       summary: "A brand website for Marcadot, a youth and experiential marketing agency in Canada. The site isn’t live yet.",
       role: "Website design", client: "Marcadot, Canada", platform: "Responsive website", duration: "7 days",
       services: ["UX/UI design", "Website design", "Visual direction", "Responsive design"],
+      myRole: "I designed the website in seven days: the visual direction, the UX structure, the interface system and the responsive layouts.",
+      scope: ["Visual direction", "UX structure", "Interface system", "Responsive design"],
+      outcome: "A complete website design, ready to build. The site isn’t live yet, so the screens here come from its case study on continum.in.",
       colors: { a: "#0b0b0b", b: "#2b2b16", accent: "#ffd60a" },
       hero: { img: "img/marcadot/home.jpg", caption: "“We build experiences that stick.”" },
       overview: "Marcadot needed a website that presents its offering professionally while establishing a distinctive digital identity, as energetic and creative as the campaigns it runs.",
@@ -322,6 +351,8 @@ window.PORTFOLIO = {
       summary: "The website for UK Groups, a real estate developer in Hubballi and Dharwad: residential plots, gated farmlands and an integrated township.",
       role: "Website design", client: "UK Groups, Hubballi-Dharwad", platform: "Responsive website",
       services: ["Website design", "Visual direction", "Responsive design"],
+      myRole: "I designed the website: its structure, visual direction and responsive layouts.",
+      scope: ["Website structure", "Visual direction", "Project and offer presentation", "Responsive design"],
       colors: { a: "#1a0d08", b: "#6b2a12", accent: "#ff9a5a" },
       hero: { img: "img/ukgroups/home.jpg", caption: "A night view of the city sets the tone for a local developer." },
       overview: "UK Groups sells plots, farmland and a township to home buyers and investors. The site had to build trust fast and make projects easy to compare.",
@@ -347,6 +378,8 @@ window.PORTFOLIO = {
       summary: "Interfaces for a trading platform, now SharkFunded.",
       role: "UI/UX Designer", client: "ProfitEdge (now SharkFunded)", platform: "Trading platform", duration: "Aug to Dec 2023",
       services: ["Wireframes", "Screen variations", "Components", "Interface states"],
+      myRole: "I organised financial information into structured layouts, made wireframes and screen variations, and designed components and interface states.",
+      scope: ["Wireframes", "Screen variations", "Components", "Interface states"],
       colors: { a: "#071f17", b: "#1d6b4c", accent: "#5fd39a" },
       wire: "table",
       overview: "I organised financial information into structured layouts, made wireframes and screen variations, and designed components and interface states.",

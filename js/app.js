@@ -686,15 +686,15 @@ const isApp = c => /^Product/.test(c.kind);
 const host = c => c.live ? c.live.replace(/^https?:\/\//, "").replace(/\/$/, "") : "";
 /* Each project tells its story in its own order: what leads is what that project is about. */
 const ORDER = {
-  fullbound: ["lede", "onboarding", "hero", "challenge", "approach", "screens", "problems", "palette", "details", "note"],
-  clientx: ["lede", "hero", "overview", "screens:0:2", "challenge", "approach", "flow", "screens:2", "palette", "problems", "details", "note"],
-  skit: ["lede", "facts", "challenge", "approach", "hero", "screens", "problems", "details"],
-  continum: ["lede", "hero", "challenge", "approach", "screens"],
-  sailtech: ["lede", "challenge", "hero", "approach", "screens"],
-  stagejoy: ["lede", "hero", "screens:0:1", "challenge", "approach", "screens:1"],
-  marcadot: ["lede", "hero", "overview", "approach", "screens"],
-  ukgroups: ["lede", "hero", "challenge", "approach", "screens"],
-  profitedge: ["lede", "overview", "challenge", "approach", "wire", "details"]
+  fullbound: ["lede", "role", "onboarding", "hero", "challenge", "approach", "screens", "website", "problems", "palette", "details", "outcome", "note"],
+  clientx: ["lede", "role", "hero", "screens:0:2", "challenge", "approach", "flow", "screens:2", "palette", "problems", "details", "note"],
+  skit: ["lede", "role", "facts", "challenge", "approach", "hero", "screens", "problems", "details", "outcome"],
+  continum: ["lede", "overview", "role", "hero", "challenge", "approach", "screens", "outcome"],
+  sailtech: ["lede", "overview", "role", "challenge", "hero", "approach", "screens", "outcome"],
+  stagejoy: ["lede", "overview", "role", "hero", "screens:0:1", "challenge", "approach", "screens:1", "outcome"],
+  marcadot: ["lede", "overview", "role", "hero", "approach", "screens", "outcome"],
+  ukgroups: ["lede", "overview", "role", "hero", "challenge", "approach", "screens"],
+  profitedge: ["lede", "role", "challenge", "approach", "wire", "details"]
 };
 function openCase(id, origin) {
   const c = caseById(id); if (!c) return;
@@ -735,7 +735,7 @@ const BLOCKS = {
   lede: c => `<p class="lede">${esc(c.summary)}</p>`,
   overview: c => `<p>${esc(c.overview)}</p>`,
   challenge: c => c.challenge ? `<h2>The problem</h2><p>${esc(c.challenge)}</p>` : "",
-  approach: c => c.approach?.length ? `<h2>What I did</h2>${c.id !== "clientx" && c.overview && !(ORDER[c.id] || []).includes("overview") ? `<p>${esc(c.overview)}</p>` : ""}<dl class="pts">${c.approach.map(a => `<div><dt>${esc(a.t)}</dt><dd>${esc(a.d)}</dd></div>`).join("")}</dl>` : "",
+  approach: c => c.approach?.length ? `<h2>Approach</h2><dl class="pts">${c.approach.map(a => `<div><dt>${esc(a.t)}</dt><dd>${esc(a.d)}</dd></div>`).join("")}</dl>` : "",
   flow: c => c.flow?.length ? `<p class="flowline"><span>The flow</span>${c.flow.map(esc).join(" <i>→</i> ")}</p>` : "",
   hero: c => c.hero?.img ? figHTML(c, { hero: 1, text: c.hero.caption }, 0, "wide") : "",
   wire: c => c.wire ? `<figure class="wide"><div class="wirebox">${wire(c.wire)}</div><figcaption>An illustrative wireframe of the layout pattern. Real screens to add.</figcaption></figure>` : "",
@@ -744,6 +744,14 @@ const BLOCKS = {
   problems: c => c.problems?.length ? `<h2>Problems and decisions</h2><table class="pairs"><thead><tr><th scope="col">Problem</th><th scope="col">Decision</th></tr></thead><tbody>${c.problems.map(([p, s]) => `<tr><td>${esc(p)}</td><td>${esc(s)}</td></tr>`).join("")}</tbody></table>` : "",
   palette: c => c.palette ? `<h2>${esc(c.palette.title)}</h2><div class="sw">${c.palette.swatches.map(([n, h]) => `<div><i style="background:${h}"></i><b>${esc(n)}</b><code>${esc(h)}</code></div>`).join("")}</div>${c.palette.type ? `<p class="small">${esc(c.palette.type)}</p>` : ""}` : "",
   details: c => c.ui || c.states ? `<h2>Details</h2>${c.ui ? `<p><b>Interface.</b> ${esc(c.ui)}</p>` : ""}${c.states ? `<p><b>States designed.</b> ${esc(c.states)}</p>` : ""}` : "",
+  role: c => c.myRole ? `<h2>My role</h2><p>${esc(c.myRole)}</p>${c.scope?.length ? `<ul class="scope">${c.scope.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}` : "",
+  outcome: c => c.outcome ? `<h2>Outcome</h2><p>${esc(c.outcome)}</p>` : "",
+  website: c => {
+    const wb = c.website; if (!wb) return "";
+    const f = (x, cls = "") => `<figure class="${cls}"><button class="fimg" data-lbsrc="${esc(x.src)}" data-lbcap="${esc(c.name + " website: " + x.title)}" aria-label="View larger"><img src="${esc(x.src)}" alt="${esc(c.name + " website: " + x.title)}" loading="lazy"></button><figcaption><b>${esc(x.title)}.</b> ${esc(x.text)}</figcaption></figure>`;
+    const [first, ...rest] = wb.shots;
+    return `<h2>${esc(wb.title)}</h2><p>${esc(wb.intro)}</p>${f(first, "wide")}${rest.length ? `<div class="pair">${rest.map(x => f(x)).join("")}</div>` : ""}`;
+  },
   note: c => c.note ? `<p class="small">${esc(c.note)}</p>` : "",
   onboarding: c => {
     const o = c.onboarding; if (!o) return "";
@@ -865,9 +873,8 @@ const APP_DEFS = {
   resume: (a, o) => openWin("resume", { title: "Résumé.pdf", appName: "Preview", dock: "resume", cls: "preview", chrome: "plain", w: 760, h: 760, route: () => "app-resume",
     render(b) {
       const m = P.media, p = P.person, e = P.education;
-      b.innerHTML = m.resumePdf ? `<iframe src="${esc(m.resumePdf)}" title="Résumé" style="flex:1;border:0;background:#fff"></iframe><div class="compose" style="border-radius:0;max-width:none"><div class="bar"><small>${esc(p.name)}, résumé</small><a class="btn primary" href="${esc(m.resumePdf)}" download>Download PDF</a></div></div>`
-        : `<div class="pv-scroll">${draftOn ? `<p style="max-width:640px;margin:0 auto 12px">${draft("This page is built from the portfolio’s own content. Add the PDF to media/ to show the real résumé.")}</p>` : ""}<div class="paper">
-          <h1>${esc(p.name)}</h1><p class="sub">${esc(p.role)} · ${esc(p.city)} · ${esc(p.email)}</p><p style="margin-top:10px">${esc(p.intro)}</p>
+      b.innerHTML = `${m.resumePdf ? `<div class="pv-bar"><span>${esc(p.name)}, résumé</span><a class="btn" href="${esc(m.resumePdf)}" download>${L("doc")}Download PDF</a></div>` : ""}<div class="pv-scroll"><div class="paper">
+          ${m.portrait ? `<img src="${esc(m.portrait)}" alt="" style="float:right;width:64px;height:64px;border-radius:50%;object-fit:cover">` : ""}<h1>${esc(p.name)}</h1><p class="sub">${esc(p.role)} · ${esc(p.city)} · ${esc(p.email)}</p><p style="margin-top:10px">${esc(p.intro)}</p>
           <h3>Experience</h3>${P.experience.map(j => `<div class="row">${esc(j.role)}, ${esc(j.org)}<span>${esc(j.when)}</span></div>${j.detail ? `<p>${esc(j.detail)}</p>` : ""}<ul>${j.points.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`).join("")}
           <h3>Selected projects</h3>${P.cases.map(c => `<div class="row">${esc(c.name)}<span>${esc(c.kind)}</span></div><p>${esc(c.tagline)}</p>`).join("")}
           <h3>Education</h3><div class="row">${esc(e.degree)}<span>${esc(e.when)}</span></div><p>${esc(e.school)} · ${esc(e.grade)}</p>
