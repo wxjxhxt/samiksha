@@ -1095,3 +1095,64 @@ svg{display:block}
 
 .pill2 .ci{width:40px;height:40px}.pill2{gap:9px;padding:0 9px}.pill2 small{font-size:12px}
 .cc{grid-template-columns:repeat(4,68px);grid-auto-rows:66px}
+
+/* ============ Revision 9: a Mac in use ============ */
+/* Desktop: no website hero on desktop; files down the right edge; a Stickies note */
+.home .hero{display:none}
+.home{display:block}
+.home .desk-icons{position:absolute;right:10px;top:12px;bottom:96px;margin:0;display:grid;grid-auto-flow:column;grid-template-rows:repeat(auto-fill,112px);grid-template-columns:none;grid-auto-columns:100px;gap:0 4px;direction:rtl;justify-content:start;align-content:start}
+.home .desk-icons .dicon{direction:ltr;width:100px;align-content:start}
+.home .dicon b{font-size:11.5px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.home .dicon .art.thumbart{width:64px;height:46px}
+.sticky-note{position:absolute;right:236px;top:54px;width:228px;background:#fdf39c;color:#3d3600;box-shadow:0 1px 0 rgba(0,0,0,.04),0 12px 28px rgba(0,0,0,.22);transform:rotate(-1.2deg);font-family:"Noteworthy","Bradley Hand","Segoe Print",var(--font);z-index:1}
+.st-bar{height:16px;background:#f5e77c;border-bottom:.5px solid rgba(0,0,0,.06)}
+.st-body{padding:10px 14px 14px;font-size:13.5px;line-height:1.42}
+.st-body p+p{margin-top:7px}
+.st-body p:first-child{font-weight:700;font-size:14.5px}
+.st-open button{color:#a05a00;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+@media (max-width:1260px){.sticky-note{display:none}}
+@media (max-width:760px) and (pointer:coarse),(max-width:480px){
+  .sticky-note{display:none}
+  .home .hero{display:block}
+  .home .desk-icons{position:static;direction:ltr;grid-auto-flow:row;grid-template-columns:repeat(4,1fr);grid-template-rows:none;grid-auto-columns:auto;margin-top:28px}
+}
+
+/* Finder in the style of a modern notes app */
+.finder .f-side{width:212px}
+.fs-day{position:relative;padding:2px 18px 12px;display:grid;gap:1px}
+.fs-day b{font-size:14px;font-weight:600;letter-spacing:-.01em}
+.fs-day small{font-size:12px;color:var(--label2)}
+.fs-doodle{position:absolute;right:10px;top:-6px;width:74px;height:46px;fill:none;stroke:var(--label);stroke-width:1.3;stroke-linecap:round;opacity:.75}
+.fs-new{margin:2px 12px 10px;height:34px;border-radius:9px;display:flex;align-items:center;gap:8px;padding:0 12px;background:#1d1d1f;color:#fff;font-size:13px;font-weight:500;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+:root.dark .fs-new{background:#f2f2f4;color:#111}
+.fs-new .li{width:15px;height:15px}
+.f-side .sc .tag{width:9px;height:9px}
+.f-side .sc span{color:var(--label2)}
+.f-side .sc:hover span{color:var(--label)}
+.f-side h6{margin-top:16px}
+
+.masonry{columns:4 210px;column-gap:14px;padding:16px 18px 24px}
+.mc{display:block;width:100%;break-inside:avoid;margin:0 0 14px;border-radius:14px;overflow:hidden;text-align:left;background:var(--card,#fff);box-shadow:0 0 0 .5px rgba(0,0,0,.09),0 2px 8px rgba(0,0,0,.05);transition:transform .25s var(--ease),box-shadow .25s}
+:root.dark .mc{--card:#2b2b2f;box-shadow:0 0 0 .5px rgba(255,255,255,.08),0 2px 8px rgba(0,0,0,.3)}
+.mc:hover{transform:translateY(-2px);box-shadow:0 0 0 .5px rgba(0,0,0,.1),0 10px 24px rgba(0,0,0,.12)}
+.mc-img{display:block;margin:8px 8px 0;border-radius:9px;overflow:hidden;background:linear-gradient(140deg,var(--a),var(--b))}
+.mc-img img{display:block;width:100%;height:auto}
+.mc-img .wire{display:block;width:100%;height:auto;padding:14% 10% 0}
+.mc-cap{display:flex;align-items:center;gap:7px;padding:9px 12px 11px;flex-wrap:wrap}
+.mc-cap b{font-size:12.5px;font-weight:600}
+.mc-cap small{flex-basis:100%;font-size:11.5px;color:var(--label2);margin:-3px 0 0 16px}
+.mc .tag{width:9px;height:9px;border-radius:50%;background:var(--c);flex:none;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.2)}
+.mc.txt{padding:14px 16px 13px}
+.mc-k{font-size:11px;color:var(--label3)}
+.mc.txt h4{font:500 18px/1.22 "New York","Iowan Old Style",Georgia,serif;letter-spacing:-.01em;margin:6px 0 8px;color:var(--label)}
+.mc.txt p{font:13px/1.5 "New York","Iowan Old Style",Georgia,serif;color:var(--label2);display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.mc-src{display:flex;align-items:center;gap:7px;margin-top:11px;font-size:11.5px;font-weight:500;color:var(--label2)}
+
+/* Minimised window thumbnails in the Dock */
+.mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;width:100%;height:100%;background:var(--win)}
+.mini-grid img{width:100%;height:100%;object-fit:cover}
+.mini-win{display:grid;place-items:center;width:100%;height:100%;background:var(--win);position:relative}
+.mini-win i{position:absolute;top:3px;width:3px;height:3px;border-radius:50%;background:#ff5f57}
+.mini-win i:nth-child(1){left:3px}.mini-win i:nth-child(2){left:8px;background:#febc2e}.mini-win i:nth-child(3){left:13px;background:#28c840}
+.mini-win .appicon{width:22px;height:22px}
+@media (max-width:760px) and (pointer:coarse),(max-width:480px){.home .desk-icons .dicon{width:auto;min-width:0}.home .desk-icons{gap:16px 4px}}

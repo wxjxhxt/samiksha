@@ -301,7 +301,7 @@ function renderHero() {
         <p class="hero-links"><button class="hl primary" data-hero="work">See my work</button><button class="hl" data-hero="about">More about me ${L("arrow")}</button></p>
       </div>
     </div>
-    <div class="desk-icons" id="desk-icons" aria-label="Desktop items"></div>`;
+`;
   $$("[data-hero]", el).forEach(b => b.onclick = () => openFinder(b.dataset.hero, b));
 }
 
@@ -713,7 +713,7 @@ function updateDock() {
     const b = document.createElement("button");
     b.className = "dk mini"; b.dataset.min = w.id; b.setAttribute("aria-label", "Restore " + w.title);
     const c = caseById(w.id.replace("case-", ""));
-    b.innerHTML = `<span class="mini-shot">${c ? coverImg(c) : `<span style="display:block;width:100%;height:100%;background:var(--win)"></span>`}</span><span class="mini-badge">${I.app(APPS[w.dock]?.art || "portfolio")}</span><span class="tip" aria-hidden="true">${esc(w.title)}</span>`;
+    b.innerHTML = `<span class="mini-shot">${c ? coverImg(c) : w.id === "finder" ? `<span class="mini-grid">${P.cases.slice(0, 4).map(x => coverImg(x)).join("")}</span>` : `<span class="mini-win"><i></i><i></i><i></i>${I.app(APPS[w.dock]?.art || "portfolio")}</span>`}</span><span class="mini-badge">${I.app(APPS[w.dock]?.art || "portfolio")}</span><span class="tip" aria-hidden="true">${esc(w.title)}</span>`;
     b.onclick = () => restore(w);
     dockInner.insertBefore(b, trash);
   });
@@ -727,24 +727,34 @@ function bounce(app) {
 
 /* ============ Desktop: icons, selection, context menu ============ */
 const sketchSVG = `<svg viewBox="0 0 60 60" aria-hidden="true"><rect x="10" y="8" width="42" height="48" rx="4" fill="#f2a7b8"/><rect x="14" y="8" width="38" height="48" rx="3" fill="#fbeff2"/><path d="M22 40c4-12 9-16 13-14s-2 9 3 10 5-7 8-6" fill="none" stroke="#e05a7c" stroke-width="2.4" stroke-linecap="round"/><circle cx="40" cy="19" r="4" fill="#ffd166"/>${[14, 20, 26, 32, 38, 44, 50].map(y => `<rect x="7" y="${y - 1.5}" width="8" height="3" rx="1.5" fill="#8d8f96"/>`).join("")}</svg>`;
-const mailSVG = `<svg viewBox="0 0 60 60" aria-hidden="true"><rect x="6" y="14" width="48" height="34" rx="4" fill="#fffdf7" stroke="#e6e1d6"/><path d="M8 17l22 17 22-17" fill="none" stroke="#d9d2c4" stroke-width="2"/><circle cx="44" cy="40" r="7" fill="#ef5a5a"/><path d="M41 40l2 2 4-4" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const txtSVG = `<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M14 6h22l12 12v36H14z" fill="#fff" stroke="#d6d6d6"/><path d="M36 6v12h12" fill="#ececec" stroke="#d6d6d6"/><path d="M20 28h22M20 34h22M20 40h16" stroke="#b5b5b5" stroke-width="2" stroke-linecap="round"/></svg>`;
 const dribbble = P.person.links.find(l => /dribbble/i.test(l.label));
 const DESK = [
-  { id: "finder", label: "Case studies", art: () => I.folder(), open: o => openFinder("work", o) },
-  { id: "fullbound", label: "Fullbound", thumb: "fullbound", open: o => openCase("fullbound", o) },
-  { id: "clientx", label: "ClientX", thumb: "clientx", open: o => openCase("clientx", o) },
-  { id: "resume", label: "Résumé.pdf", art: () => I.pdf(), open: o => openApp("resume", null, o) },
+  { id: "finder", label: "Portfolio", art: () => I.folder(), open: o => openFinder("work", o) },
+  { id: "resume", label: "Résumé – Samiksha Malge.pdf", art: () => I.pdf(), open: o => openApp("resume", null, o) },
   ...(P.media.portrait ? [{ id: "me", label: "me.jpg", art: () => `<span class="polaroid"><img src="${esc(P.media.portrait)}" alt=""></span>`, open: o => openFinder("about", o) }] : []),
-  { id: "note", label: "read me", art: () => `<span class="sticky">psst… everything here opens</span>`, open: o => openApp("notes", null, o) },
-  { id: "hello", label: "Say hello", art: () => mailSVG, open: o => openApp("mail", null, o) },
-  ...(dribbble ? [{ id: "sketch", label: "Sketchbook", art: () => sketchSVG, open: () => window.open(dribbble.url, "_blank", "noopener") }] : []),
+  { id: "fullbound", label: "fullbound onboarding v3.png", thumb: "fullbound", shot: "img/fullbound/onboarding-hello.jpg", open: o => openCase("fullbound", o) },
+  { id: "clientx", label: "clientx dashboard final.png", thumb: "clientx", open: o => openCase("clientx", o) },
+  { id: "skit", label: "skit homepage.jpg", thumb: "skit", open: o => openCase("skit", o) },
+  { id: "marcadot", label: "Screenshot 2026-12-24 at 11.42 PM.png", thumb: "marcadot", open: o => openCase("marcadot", o) },
+  { id: "hello", label: "say hi.txt", art: () => txtSVG, open: o => openApp("mail", null, o) },
+  ...(dribbble ? [{ id: "sketch", label: "sketchbook", art: () => sketchSVG, open: () => window.open(dribbble.url, "_blank", "noopener") }] : []),
   ...(P.media.introVideo ? [{ id: "intro", label: "Intro.mov", art: () => I.app("intro"), open: o => openApp("intro", null, o) }] : [])
 ];
+function renderSticky() {
+  const el = $("#sticky"); if (!el) return;
+  el.innerHTML = `<div class="st-bar" aria-hidden="true"></div><div class="st-body">
+    <p>hi, you found my mac :)</p>
+    <p>I’m ${esc(P.person.first)}, a product designer in ${esc(P.person.city.split(",")[0])}. I design SaaS products, web apps and websites.</p>
+    <p>case studies are in Portfolio, my résumé is on the desktop.</p>
+    <p class="st-open">${esc(P.person.availability)} <button data-sticky-hello>say hello →</button></p></div>`;
+  $("[data-sticky-hello]", el).onclick = e => openApp("mail", null, e.currentTarget);
+}
 function renderDesk() {
   const el = $("#desk-icons");
   el.innerHTML = DESK.map(d => {
     const c = d.thumb && caseById(d.thumb);
-    return `<button class="dicon" data-desk="${d.id}" aria-label="Open ${esc(d.label)}"><span class="art${c ? " thumbart" : ""}">${c ? coverImg(c) : d.art()}</span><b>${esc(d.label)}</b></button>`;
+    return `<button class="dicon" data-desk="${d.id}" aria-label="Open ${esc(d.label)}"><span class="art${c ? " thumbart" : ""}">${c ? (d.shot ? `<img src="${esc(d.shot)}" alt="" loading="lazy">` : coverImg(c)) : d.art()}</span><b>${esc(d.label)}</b></button>`;
   }).join("");
   $$(".dicon", el).forEach(b => {
     const d = DESK.find(x => x.id === b.dataset.desk);
@@ -782,13 +792,19 @@ function openFinder(sec = "work", origin) {
   const ex = wins.get("finder");
   if (ex) { if (ex.min) restore(ex); finderGo(sec); focusWin(ex, true); return ex; }
   return openWin("finder", {
-    title: "Portfolio", appName: "Finder", dock: "finder", cls: "finder", w: 1040, h: 700,
+    title: "Portfolio", appName: "Finder", dock: "finder", cls: "finder", w: 960, h: 720, x: () => 26, y: () => 12,
     route: () => wins.get("finder")?.sec || "work",
     render(body, w) {
       w.hist = [sec]; w.idx = 0; w.sec = sec; w.sel = store.get("sel", P.cases[0].id);
       body.innerHTML = `
-        <aside class="f-side" data-drag>${tlHTML}<nav aria-label="Portfolio sections">
-          <h6>Samiksha</h6>${SECTIONS.map(s => `<button class="sb" data-sec="${s.id}">${L(s.icon)}<span>${esc(s.label)}</span>${s.id === "work" ? `<em>${P.cases.length}</em>` : ""}</button>`).join("")}
+        <aside class="f-side" data-drag>${tlHTML}
+          <div class="fs-day"><b>${new Date().toLocaleDateString(undefined, { weekday: "long" })}</b><small>${new Date().toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}</small><small class="fs-w">Bengaluru · <span data-livetime>${esc(timeIn(P.person.timezone))}</span></small>${DOODLE}</div>
+          <button class="fs-new" data-hello>${L("mail")}Say hello</button>
+          <nav aria-label="Portfolio sections">
+          ${SECTIONS.map(s => `<button class="sb" data-sec="${s.id}">${L(s.icon)}<span>${esc(s.label)}</span>${s.id === "work" ? `<em>${P.cases.length}</em>` : ""}</button>`).join("")}
+          <button class="sb" data-resume>${L("doc")}<span>Résumé</span></button>
+          <h6>Case studies</h6>
+          ${P.cases.map(c => `<button class="sb sc" data-side-case="${c.id}"><i class="tag" style="--c:${c.colors.accent}" aria-hidden="true"></i><span>${esc(c.name)}</span><em>${esc(c.year || "")}</em></button>`).join("")}
         </nav></aside>
         <div class="f-main">
           <div class="tb" data-drag>${phBack}
@@ -803,6 +819,9 @@ function openFinder(sec = "work", origin) {
           <div class="f-status"><span class="path"></span><span class="count"></span></div>
         </div>`;
       $$("[data-sec]", body).forEach(b => b.onclick = () => finderGo(b.dataset.sec));
+      $$("[data-side-case]", body).forEach(b => b.onclick = () => openCase(b.dataset.sideCase, b));
+      $("[data-hello]", body).onclick = e => openApp("mail", null, e.currentTarget);
+      $("[data-resume]", body).onclick = e => openApp("resume", null, e.currentTarget);
       $$("[data-tagcase]", body).forEach(b => b.onclick = () => { w.sel = b.dataset.tagcase; store.set("sel", w.sel); finderGo("work"); });
       $$("[data-tagcase]", body).forEach(b => b.ondblclick = () => openCase(b.dataset.tagcase));
       $$("[data-nav]", body).forEach(b => b.onclick = () => finderNav(+b.dataset.nav));
@@ -833,7 +852,7 @@ function renderSection(w) {
   $("[data-nav='-1']", el).setAttribute("aria-disabled", w.idx <= 0);
   $("[data-nav='1']", el).setAttribute("aria-disabled", w.idx >= w.hist.length - 1);
   $(".tb-title", el).innerHTML = esc(s.label);
-  const seg = $(".tb .seg", el); seg.style.visibility = w.sec === "work" ? "visible" : "hidden";
+  const seg = $(".tb .seg", el); seg.style.visibility = w.sec === "work" ? "" : "hidden";
   $$("[data-view]", el).forEach(b => b.setAttribute("aria-pressed", b.dataset.view === prefs.view));
   c.scrollTop = 0;
   const [html, count, after] = VIEWS[w.sec](w);
@@ -855,6 +874,20 @@ function wireCommon(scope) {
 }
 
 /* ---------- Finder views ---------- */
+/* Work as a library of cards, like a notes app's saved items */
+const DOODLE = `<svg class="fs-doodle" viewBox="0 0 90 56" aria-hidden="true"><path d="M6 44h78M14 50h22M48 50h30"/><path d="M24 44a21 21 0 0142 0"/><path d="M45 14v-8M28 21l-5-6M62 21l5-6M18 34l-7-3M72 34l7-3"/><path d="M58 9q3-3 6 0q3-3 6 0M66 16q2-2 4 0q2-2 4 0"/></svg>`;
+function cardsHTML() {
+  const out = [];
+  const img = (c, src, title) => `<button class="mc" role="listitem" data-item="${c.id}" style="${caseVars(c)}"><span class="mc-img">${src}</span><span class="mc-cap"><i class="tag" style="--c:${c.colors.accent}" aria-hidden="true"></i><b>${esc(title || c.name)}</b><small>${esc(c.kind.split(" · ")[0])}${c.year ? " · " + esc(c.year) : ""}</small></span></button>`;
+  const txt = c => `<button class="mc txt" role="listitem" data-item="${c.id}"><span class="mc-k">${c.live ? esc(host(c)) : "Case study"}</span><h4>${esc(c.tagline)}</h4><p>${esc(c.summary)}</p><span class="mc-src"><i class="tag" style="--c:${c.colors.accent}" aria-hidden="true"></i>${esc(c.name)} · ${esc(c.year || "")}</span></button>`;
+  P.cases.forEach((c, i) => {
+    if (c.hero?.img || c.wire) out.push(img(c, coverImg(c)));
+    if (i === 0 && c.onboarding?.shots?.[0]) out.push(img(c, `<img src="${esc(c.onboarding.shots[0].src)}" alt="" loading="lazy">`, c.name + ", onboarding"));
+    if (i % 2 === 0) out.push(txt(c));
+    if (i === 1 && c.screens?.[1]) out.push(img(c, shotImg(c, c.screens[1]), c.name + ", " + c.screens[1].title));
+  });
+  return out.join("");
+}
 const VIEWS = {
   work(w) {
     const v = isPhone() && prefs.view === "gallery" ? "icons" : prefs.view;
@@ -863,10 +896,10 @@ const VIEWS = {
     if (v === "list") html = `<div class="lv-wrap"><table class="listview" role="grid" aria-label="Projects"><thead><tr><th>Name</th><th>Kind</th><th>Year</th><th>Platform</th></tr></thead><tbody>${P.cases.map(c => `<tr data-item="${c.id}" class="${c.id === sel.id ? "sel" : ""}" tabindex="-1" style="${caseVars(c)}"><td><span class="nm"><i>${coverImg(c)}</i>${esc(c.name)}</span></td><td class="mut">${esc(c.kind)}</td><td class="mut">${esc(c.year || "—")}</td><td class="mut">${esc(c.platform)}</td></tr>`).join("")}</tbody></table></div>`;
     else if (v === "gallery") html = `<div class="gallery"><div class="gal-stage" style="${caseVars(sel)}"><div class="gal-main"><button class="frame" data-open-case="${sel.id}" aria-label="Open ${esc(sel.name)}">${coverImg(sel)}</button></div><div class="gal-strip">${P.cases.map(c => `<button data-item="${c.id}" class="${c.id === sel.id ? "sel" : ""}" style="${caseVars(c)}" aria-label="${esc(c.name)}">${coverImg(c)}</button>`).join("")}</div></div>
       <div class="gal-info"><h3>${esc(sel.name)}</h3><p class="k">${esc(sel.kind)}</p><p>${esc(sel.summary)}</p><dl>${[["Role", sel.role], ["Client", sel.client], ["Platform", sel.platform], ["Year", sel.year], ["Duration", sel.duration]].filter(x => x[1]).map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl><button class="btn" data-open-case="${sel.id}">Open</button></div></div>`;
-    else html = `<div class="view"><div class="icons-grid" role="listbox" aria-label="Projects">${P.cases.map(c => `<button class="icon-item${c.id === sel.id ? " sel" : ""}" data-item="${c.id}" role="option" aria-selected="${c.id === sel.id}" style="${caseVars(c)}"><span class="th">${coverImg(c)}</span><b>${esc(c.name)}</b><small>${esc(c.year || c.kind.split(" · ")[1] || "")}</small></button>`).join("")}</div></div>`;
+    else html = `<div class="masonry" role="list" aria-label="Projects">${cardsHTML()}</div>`;
     return [v === "gallery" ? `<div class="view flush" style="height:100%">${html}</div>` : html, `${P.cases.length} items`, (c) => {
       $$("[data-item]", c).forEach(it => {
-        it.onclick = e => { selectItem(w, it.dataset.item); if (isPhone() || (e.detail === 0 && v !== "gallery")) openCase(it.dataset.item, it); };
+        it.onclick = e => { if (it.classList.contains("mc")) return openCase(it.dataset.item, it.querySelector("img") || it); selectItem(w, it.dataset.item); if (isPhone() || (e.detail === 0 && v !== "gallery")) openCase(it.dataset.item, it); };
         it.ondblclick = () => openCase(it.dataset.item, it.querySelector("img,.th") || it);
       });
     }];
@@ -1188,6 +1221,7 @@ function route() {
     if (caseById(h)) { openFinder("work"); openCase(h); }
     else if (secById(h)) openFinder(h);
     else if (h.startsWith("app-")) openApp(h.slice(4));
+    else if (!isPhone()) openFinder("work");
   } finally { routing = false; }
   const f = front(); if (f?.route) setHash(f.route());
 }
@@ -1235,7 +1269,7 @@ function fitWindows() {
   root.classList.toggle("sheet-open", isPhone() && !!front());
 }
 function start() {
-  root.style.setProperty("--wp-dim", store.get("dim", 1)); applyPrefs(); menubar(); renderDock(); renderHero(); renderDesk(); tick();
+  root.style.setProperty("--wp-dim", store.get("dim", 1)); applyPrefs(); menubar(); renderDock(); renderHero(); renderDesk(); renderSticky(); tick();
   setInterval(tick, 15000);
   if (!$(".mb-ph-time")) $(".mb-left").insertAdjacentHTML("afterbegin", `<span class="mb-ph-time"></span>`), tick();
   const wp = new Image(); wp.onload = () => $(".wallpaper").style.setProperty("--wp-ready", 1); wp.src = "img/wallpaper.jpg";
