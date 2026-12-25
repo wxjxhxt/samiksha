@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Samiksha Malge, Product Designer</title>
+<meta name="claude:search" content="Portfolio of a product designer built as a working Mac-style desktop. Visitors open a Finder-like window to read case studies, browse a design archive, see experience and skills, and get in touch, with a dock, menu bar, desktop widgets and light or dark mode.">
+<meta name="description" content="Samiksha Malge is a product designer in Bengaluru designing SaaS products, web apps and websites. Case studies: Fullbound, ClientX, SKIT and ProfitEdge.">
+<meta name="theme-color" content="#7fb6e8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="preload" as="image" href="img/wallpaper.jpg">
+</head>
+<body>
+<a class="skip" href="#main-window">Skip to portfolio</a>
+
+<div id="boot" aria-hidden="true">
+  <div class="boot-mark">SM</div>
+  <p>Hi, I’m Samiksha</p>
+  <i class="boot-bar"><b></b></i>
+</div>
+
+<div class="wallpaper" aria-hidden="true"></div>
+
+<header class="menubar" role="menubar" aria-label="Menu bar">
+  <div class="mb-left">
+    <button class="mb-logo" data-menu="system" aria-haspopup="true" aria-label="Portfolio menu">SM</button>
+    <button class="mb-app" data-menu="app" aria-haspopup="true">Portfolio</button>
+    <button class="mb-item" data-menu="file" aria-haspopup="true">File</button>
+    <button class="mb-item" data-menu="edit" aria-haspopup="true">Edit</button>
+    <button class="mb-item" data-menu="view" aria-haspopup="true">View</button>
+    <button class="mb-item" data-menu="go" aria-haspopup="true">Go</button>
+    <button class="mb-item" data-menu="window" aria-haspopup="true">Window</button>
+    <button class="mb-item" data-menu="help" aria-haspopup="true">Help</button>
+  </div>
+  <div class="mb-right">
+    <span class="mb-status mb-wifi" aria-hidden="true"></span>
+    <span class="mb-status mb-batt" aria-hidden="true"><i></i></span>
+    <button class="mb-icon" id="mb-search" aria-label="Search the portfolio (Ctrl or Command K)"></button>
+    <button class="mb-icon" id="mb-cc" aria-label="Control Centre: appearance" aria-haspopup="true"></button>
+    <button class="mb-clock" id="clock" aria-label="Date and time"></button>
+  </div>
+</header>
+<div id="menu" class="menu" role="menu" hidden></div>
+<div id="cc" class="cc" hidden></div>
+
+<main class="desktop" id="desktop" aria-label="Desktop">
+  <section class="widgets" aria-label="Widgets">
+    <div class="widget weather" id="w-weather"></div>
+    <div class="widget calendar" id="w-cal"></div>
+    <div class="widget myday" id="w-day"></div>
+  </section>
+  <section class="desk-icons" id="desk-icons" aria-label="Desktop items"></section>
+  <section class="home-apps" id="home-apps" aria-label="Apps"></section>
+  <div id="windows"></div>
+</main>
+
+<nav class="dock" id="dock" aria-label="Dock"><div class="dock-inner"></div></nav>
+
+<div id="spotlight" class="spotlight" hidden>
+  <div class="sp-box" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="sp-field"><span class="sp-ic"></span><input id="sp-input" type="search" placeholder="Search case studies, skills, experience…" aria-label="Search the portfolio" autocomplete="off"><kbd>esc</kbd></div>
+    <ul id="sp-results" role="listbox" aria-label="Results"></ul>
+  </div>
+</div>
+
+<div id="lightbox" class="lightbox" hidden></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="js/content.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
