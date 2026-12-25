@@ -121,65 +121,195 @@ const APPS = {
 };
 const DOCK = ["finder", "mail", "notes", "settings", ...(P.media.introVideo ? ["intro"] : []), "|", "resume", "trash"];
 
-/* ---------- My Day (a small to-do list that ticks itself) ---------- */
-const DAY = [["case", "Open a case study"], ["spot", `Search with ${CMD}K`], ["msg", "Ask Samiksha a question"], ["hello", "Say hello"]];
-const dayDone = new Set(store.get("day", []));
-function did(k) {
-  if (dayDone.has(k)) return;
-  dayDone.add(k); store.set("day", [...dayDone]); renderDay();
+/* ---------- Desktop hero, widgets and nature sounds ---------- */
+const CITIES = [
+  { id: "blr", name: "Bengaluru", tz: P.person.timezone, lat: 12.97, lon: 77.59, note: "Samiksha’s time" },
+  { id: "ruh", name: "Riyadh", tz: "Asia/Riyadh", lat: 24.71, lon: 46.68, note: "Saudi Arabia" }
+];
+const WCODES = { 0: "Clear", 1: "Mostly clear", 2: "Partly cloudy", 3: "Cloudy", 45: "Fog", 48: "Fog", 51: "Drizzle", 53: "Drizzle", 55: "Drizzle", 61: "Rain", 63: "Rain", 65: "Heavy rain", 80: "Showers", 81: "Showers", 82: "Heavy showers", 95: "Thunderstorm" };
+let weather = {};
+const did = () => {};
+async function loadWeather() {
+  try {
+    const ctl = new AbortController(); setTimeout(() => ctl.abort(), 6000);
+    const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${CITIES.map(c => c.lat).join(",")}&longitude=${CITIES.map(c => c.lon).join(",")}&current=temperature_2m,weather_code&timezone=auto&forecast_days=1`, { signal: ctl.signal });
+    if (!r.ok) throw 0;
+    let d = await r.json(); if (!Array.isArray(d)) d = [d];
+    CITIES.forEach((c, i) => { const x = d[i]?.current; if (x) weather[c.id] = { t: Math.round(x.temperature_2m), label: WCODES[x.weather_code] || "", sun: x.weather_code < 2 }; });
+  } catch { weather = {}; }
+  renderClocks();
 }
-function renderDay() {
-  const el = $("#w-day"); if (!el) return;
-  const left = DAY.filter(([k]) => !dayDone.has(k)).length;
-  el.innerHTML = `<h3>Your visit <small>${left ? left + " left" : "All done"}</small></h3><ul>${DAY.map(([k, t]) => `<li class="${dayDone.has(k) ? "done" : ""}"><button data-day="${k}"><i aria-hidden="true"></i><span>${esc(t)}</span></button></li>`).join("")}</ul>`;
-  $$("[data-day]", el).forEach(b => b.onclick = () => {
-    const k = b.dataset.day;
-    if (k === "case") openCase(P.cases[0].id);
-    else if (k === "spot") openSpot();
-    else if (k === "msg") openApp("messages");
-    else openApp("mail");
-  });
+const wIcon = sun => sun
+  ? `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.6" fill="#ffc83d"/>${[...Array(8)].map((_, i) => `<path d="M12 2.6v2.6" stroke="#ffc83d" stroke-width="1.8" stroke-linecap="round" transform="rotate(${i * 45} 12 12)"/>`).join("")}</svg>`
+  : `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="15" cy="9" r="4" fill="#ffc83d"/><path d="M7 19a4 4 0 010-8 5.5 5.5 0 0110.6 1.5A3.3 3.3 0 0117 19z" fill="#fff" stroke="rgba(0,0,0,.12)" stroke-width=".6"/></svg>`;
+function renderClocks() {
+  const el = $("#w-clocks"); if (!el) return;
+  el.innerHTML = CITIES.map(c => {
+    const w = weather[c.id], t = timeIn(c.tz);
+    return `<div class="w-tile ${c.id}" aria-label="${esc(c.name)}: ${esc(t)}${w ? `, ${w.t} degrees, ${esc(w.label)}` : ""}">
+      <p class="w-k">${esc(c.name)}${c.id === "ruh" ? `<span class="w-open"><i></i>Open to roles</span>` : ""}</p>
+      <p class="w-big">${w ? w.t + "°" : esc(t.replace(/\s?[AP]M/i, ""))}</p>
+      ${w ? wIcon(w.sun) : ""}
+      <p class="w-s">${w ? `<b>${esc(t)}</b><small>${esc(w.label)}</small>` : `<small>${esc(c.note)}</small>`}</p>
+    </div>`;
+  }).join("");
+}
+const daysSince = iso => Math.max(0, Math.floor((Date.now() - new Date(iso)) / 864e5));
+
+/* Nature sounds, made live with the Web Audio API (no recordings, nothing to license). */
+const TRACKS = [
+  { id: "rain", t: "Rain on leaves", s: "Soft rain in the garden" },
+  { id: "forest", t: "Morning forest", s: "Wind in the trees, birdsong" },
+  { id: "waves", t: "Slow waves", s: "A quiet beach at dusk" }
+];
+const Sound = (() => {
+  let ctx = null, master = null, voice = null, playing = false, idx = store.get("track", 0) % TRACKS.length;
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  function noise(kind, secs = 6) {
+    const len = Math.floor(ctx.sampleRate * secs), buf = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = buf.getChannelData(ch); let last = 0, b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+      for (let i = 0; i < len; i++) {
+        const w = Math.random() * 2 - 1;
+        if (kind === "brown") { last = (last + 0.02 * w) / 1.02; d[i] = last * 3.2; }
+        else if (kind === "pink") { b0 = .99886 * b0 + w * .0555179; b1 = .99332 * b1 + w * .0750759; b2 = .969 * b2 + w * .153852; b3 = .8665 * b3 + w * .3104856; b4 = .55 * b4 + w * .5329522; b5 = -.7616 * b5 - w * .016898; d[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * .5362) * .1; b6 = w * .115926; }
+        else d[i] = w;
+      }
+      const drift = d[len - 1] - d[0]; for (let i = 0; i < len; i++) d[i] -= drift * i / len; // seamless loop
+    }
+    const s = ctx.createBufferSource(); s.buffer = buf; s.loop = true; return s;
+  }
+  const filt = (type, f, q = 0.7) => { const n = ctx.createBiquadFilter(); n.type = type; n.frequency.value = f; n.Q.value = q; return n; };
+  const gain = v => { const g = ctx.createGain(); g.gain.value = v; return g; };
+  function lfo(param, hz, depth) { const o = ctx.createOscillator(), g = gain(depth); o.frequency.value = hz; o.connect(g).connect(param); o.start(); return o; }
+  function chain(src, ...nodes) { let n = src; nodes.forEach(x => { n.connect(x); n = x; }); return n; }
+  function build(id) {
+    const out = gain(0), nodes = [], timers = [];
+    out.connect(master);
+    const keep = (...n) => { nodes.push(...n); return n[0]; };
+    const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+    if (id === "rain") {
+      const hiss = keep(noise("pink")); chain(hiss, filt("highpass", 500), filt("lowpass", 7000), gain(.55), out); hiss.start();
+      const body = keep(noise("brown")); chain(body, filt("lowpass", 420), gain(.35), out); body.start();
+      const drop = () => {
+        const t = ctx.currentTime, s = ctx.createBufferSource(), g = gain(0), p = ctx.createStereoPanner ? ctx.createStereoPanner() : gain(1);
+        s.buffer = dropBuf; if (p.pan) p.pan.value = rnd(-.9, .9);
+        chain(s, filt("bandpass", rnd(1800, 5200), 2.2), g, p, out);
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(rnd(.05, .22), t + .003); g.gain.exponentialRampToValueAtTime(.0001, t + rnd(.03, .08));
+        s.start(t); s.stop(t + .1);
+        later(drop, rnd(25, 140));
+      };
+      const dropBuf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * .1), ctx.sampleRate); dropBuf.getChannelData(0).forEach((_, i, a) => a[i] = Math.random() * 2 - 1);
+      drop();
+    } else if (id === "forest") {
+      const wind = keep(noise("brown")), wg = gain(.5); chain(wind, filt("lowpass", 480), wg, out); wind.start();
+      keep(lfo(wg.gain, .07, .25));
+      const leaves = keep(noise("pink")), lg = gain(.05); chain(leaves, filt("bandpass", 3200, .6), lg, out); leaves.start();
+      keep(lfo(lg.gain, .11, .035));
+      const bird = () => {
+        const notes = Math.floor(rnd(2, 6)), base = rnd(2300, 4300), pan = rnd(-.8, .8);
+        let t = ctx.currentTime + .05;
+        for (let i = 0; i < notes; i++) {
+          const o = ctx.createOscillator(), g = gain(0), p = ctx.createStereoPanner ? ctx.createStereoPanner() : gain(1);
+          if (p.pan) p.pan.value = pan;
+          const f = base * rnd(.85, 1.2), len = rnd(.06, .16);
+          o.type = "sine"; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * rnd(1.15, 1.6), t + len * .6); o.frequency.exponentialRampToValueAtTime(f * rnd(.8, 1), t + len);
+          g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(rnd(.025, .06), t + .015); g.gain.exponentialRampToValueAtTime(.0001, t + len);
+          chain(o, g, p, out); o.start(t); o.stop(t + len + .02);
+          t += len + rnd(.03, .12);
+        }
+        later(bird, rnd(1400, 5200));
+      };
+      later(bird, 900);
+    } else {
+      const sea = keep(noise("brown")), lp = filt("lowpass", 650), sg = gain(.45); chain(sea, lp, sg, out); sea.start();
+      keep(lfo(sg.gain, .12, .32), lfo(lp.frequency, .12, 420));
+      const foam = keep(noise("pink")), fg = gain(.06); chain(foam, filt("highpass", 1800), fg, out); foam.start();
+      keep(lfo(fg.gain, .12, .05));
+    }
+    out.gain.setTargetAtTime(1, ctx.currentTime, .6);
+    return { stop() { timers.forEach(clearTimeout); out.gain.setTargetAtTime(0, ctx.currentTime, .25); setTimeout(() => { nodes.forEach(n => { try { n.stop(); } catch {} }); out.disconnect(); }, 1200); } };
+  }
+  function ensure() {
+    if (ctx) return true;
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) { toast("Sound isn’t supported in this browser."); return false; }
+    ctx = new AC(); master = ctx.createGain(); master.gain.value = .8; master.connect(ctx.destination); return true;
+  }
+  function play() { if (!ensure()) return; ctx.resume?.(); voice?.stop(); voice = build(TRACKS[idx].id); playing = true; sync(); }
+  function pause() { voice?.stop(); voice = null; playing = false; sync(); }
+  function sync() { renderMusic(); $("#mb-sound")?.setAttribute("aria-pressed", playing); root.classList.toggle("sound-on", playing); }
+  return {
+    get playing() { return playing; }, get idx() { return idx; },
+    toggle() { playing ? pause() : play(); },
+    pick(i) { idx = (i + TRACKS.length) % TRACKS.length; store.set("track", idx); if (playing) play(); else sync(); }
+  };
+})();
+const trackArt = id => ({
+  rain: `<svg viewBox="0 0 60 60" aria-hidden="true"><defs><linearGradient id="ta-r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b7c99"/><stop offset="1" stop-color="#2f4a63"/></linearGradient></defs><rect width="60" height="60" fill="url(#ta-r)"/><path d="M10 30a9 9 0 010-18 13 13 0 0124 3 8 8 0 011 15z" fill="#dfe9f3" transform="translate(6 4)"/>${[[18, 40], [28, 44], [38, 40], [23, 50], [33, 53]].map(([x, y]) => `<path d="M${x} ${y}l-2 5" stroke="#9fd0ff" stroke-width="2" stroke-linecap="round"/>`).join("")}</svg>`,
+  forest: `<svg viewBox="0 0 60 60" aria-hidden="true"><defs><linearGradient id="ta-f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6d79a"/><stop offset="1" stop-color="#9cc79a"/></linearGradient></defs><rect width="60" height="60" fill="url(#ta-f)"/><circle cx="42" cy="16" r="6" fill="#fff3cf"/><path d="M14 52L24 26l10 26zM30 52l10-30 10 30z" fill="#3f7a4f"/><path d="M4 52L12 34l8 18z" fill="#2f6340"/><rect y="50" width="60" height="10" fill="#2f5a3a"/></svg>`,
+  waves: `<svg viewBox="0 0 60 60" aria-hidden="true"><defs><linearGradient id="ta-w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb38a"/><stop offset=".55" stop-color="#f4d1b5"/><stop offset=".56" stop-color="#3a86b5"/><stop offset="1" stop-color="#1d5a85"/></linearGradient></defs><rect width="60" height="60" fill="url(#ta-w)"/><circle cx="30" cy="33" r="8" fill="#fff1d6"/><rect y="33" width="60" height="27" fill="#2f78a8"/><path d="M0 42q7.5-5 15 0t15 0 15 0 15 0M0 51q7.5-5 15 0t15 0 15 0 15 0" fill="none" stroke="#bfe3f7" stroke-width="2"/></svg>`
+})[id];
+function renderMusic() {
+  const el = $("#w-music"); if (!el) return;
+  const t = TRACKS[Sound.idx], on = Sound.playing;
+  el.classList.toggle("on", on);
+  el.innerHTML = `<p class="w-k">${on ? "Now playing" : "Nature sounds"}<span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></p>
+    <div class="mu-now"><span class="mu-art">${trackArt(t.id)}</span><span class="mu-t"><b>${esc(t.t)}</b><small>${esc(t.s)}</small></span></div>
+    <div class="mu-ctl">
+      <button data-mu="prev" aria-label="Previous sound"><svg viewBox="0 0 24 24"><path d="M11 6L3 12l8 6zM21 6l-8 6 8 6z"/></svg></button>
+      <button data-mu="play" class="mu-play" aria-label="${on ? "Pause" : "Play"} ${esc(t.t)}">${on ? `<svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>` : `<svg viewBox="0 0 24 24"><path d="M7 4.8v14.4c0 .8.9 1.3 1.6.8l11-7.2a1 1 0 000-1.6l-11-7.2C7.9 3.5 7 4 7 4.8z"/></svg>`}</button>
+      <button data-mu="next" aria-label="Next sound"><svg viewBox="0 0 24 24"><path d="M13 6l8 6-8 6zM3 6l8 6-8 6z"/></svg></button>
+    </div>
+    <ol class="mu-list">${TRACKS.map((x, i) => `<li><button data-mu-pick="${i}" aria-current="${i === Sound.idx}"><span class="mu-dot">${trackArt(x.id)}</span>${esc(x.t)}</button></li>`).join("")}</ol>`;
+  $("[data-mu=play]", el).onclick = () => Sound.toggle();
+  $("[data-mu=prev]", el).onclick = () => Sound.pick(Sound.idx - 1);
+  $("[data-mu=next]", el).onclick = () => Sound.pick(Sound.idx + 1);
+  $$("[data-mu-pick]", el).forEach(b => b.onclick = () => { Sound.pick(+b.dataset.muPick); if (!Sound.playing) Sound.toggle(); });
+}
+function renderWidgets() {
+  const el = $("#widgets"); if (!el) return;
+  const job = P.experience[0], started = "2023-08-01";
+  el.innerHTML = `
+    <div class="widget w-theme"><p class="w-k">Choose a theme</p><div class="th-row">
+      ${[["light", "Light", "sun"], ["dark", "Dark", "moon"], ["auto", "Auto", "toggles"]].map(([k, t, ic]) => `<button class="th-mode" data-pref-theme="${k}" aria-pressed="${prefs.theme === k}" aria-label="${t} appearance" title="${t}">${L(ic)}</button>`).join("")}
+      <i class="th-sep" aria-hidden="true"></i>
+      ${ACCENTS.slice(0, 5).map(([n, c]) => `<button class="swatch" style="--c:${c}" data-pref-accent="${c}" aria-label="${n} accent" aria-pressed="${prefs.accent === c}"></button>`).join("")}
+    </div></div>
+    <div class="w-clocks" id="w-clocks"></div>
+    <div class="widget w-music" id="w-music"></div>
+    <div class="widget w-now"><p class="w-k">Currently</p>
+      <p class="now-role"><b>${esc(job.role)}</b> at ${esc(job.org)}</p>
+      <div class="now-stat"><span class="spark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2c.7 4.6 2.4 7.2 7.6 8.2-5.2 1-6.9 3.6-7.6 8.2-.7-4.6-2.4-7.2-7.6-8.2C9.6 9.2 11.3 6.6 12 2z"/></svg></span><b>${daysSince(started).toLocaleString()}</b><small>days of designing<br>since Aug 2023</small></div>
+      <button class="now-cta" data-go-work>See the ${P.cases.length} case studies ${L("arrow")}</button>
+    </div>`;
+  wirePrefButtons(el);
+  $("[data-go-work]", el).onclick = () => openFinder("work");
+  renderClocks(); renderMusic();
+}
+function renderHero() {
+  const el = $("#hero"); if (!el) return;
+  const p = P.person;
+  el.innerHTML = `
+    <div class="hero-head">
+      ${P.media.portrait ? `<button class="hero-photo" data-hero="about" aria-label="About Samiksha"><img src="${esc(P.media.portrait)}" alt="Portrait of ${esc(p.name)}"></button>` : ""}
+      <div class="hero-txt">
+        <p class="hero-k">${esc(p.role)} · ${esc(p.city.split(",")[0])}</p>
+        <h1>${esc(p.headline)}</h1>
+        <p class="hero-p">${esc(p.intro.split(". ")[0])}. ${esc(p.since)}</p>
+        <p class="hero-open"><i aria-hidden="true"></i>${esc(p.availability)}</p>
+        <p class="hero-links"><button class="hl primary" data-hero="work">See my work</button><button class="hl" data-hero="about">More about me ${L("arrow")}</button></p>
+      </div>
+    </div>
+    <div class="desk-icons" id="desk-icons" aria-label="Desktop items"></div>`;
+  $$("[data-hero]", el).forEach(b => b.onclick = () => openFinder(b.dataset.hero, b));
 }
 
-/* ---------- Widgets ---------- */
-let weather = null;
-const sunSVG = `<svg class="w-ic" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="10" fill="#ffd34d"/>${[...Array(8)].map((_, i) => `<path d="M24 5v6" stroke="#ffd34d" stroke-width="3" stroke-linecap="round" transform="rotate(${i * 45} 24 24)"/>`).join("")}</svg>`;
-const cloudSVG = `<svg class="w-ic" viewBox="0 0 48 48" aria-hidden="true"><circle cx="30" cy="18" r="8" fill="#ffd34d"/><path d="M14 38a8 8 0 010-16 11 11 0 0121 3 6.5 6.5 0 01-1 13z" fill="#fff"/></svg>`;
-function renderWeather() { ["#w-weather", "#w-weather-ph"].forEach(id => { const el = $(id); if (el) weatherInto(el); }); }
-function weatherInto(el) {
-  const city = `<p class="w-city">Bengaluru <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4L3 11l7 2.5L12.5 21z"/></svg></p>`;
-  if (weather) {
-    el.innerHTML = `${city}<div class="w-big">${Math.round(weather.t)}°</div>${weather.code < 2 ? sunSVG : cloudSVG}<p class="w-sub">${esc(weather.label)}<small>H:${Math.round(weather.hi)}° L:${Math.round(weather.lo)}°</small></p>`;
-    el.setAttribute("aria-label", `Weather in Bengaluru: ${Math.round(weather.t)} degrees, ${weather.label}`);
-  } else {
-    el.innerHTML = `${city}<div class="w-big time">${esc(timeIn(P.person.timezone))}</div>${cloudSVG}<p class="w-sub">Samiksha’s time<small>India Standard Time</small></p>`;
-    el.setAttribute("aria-label", `Local time in Bengaluru: ${timeIn(P.person.timezone)}`);
-  }
-}
-async function loadWeather() {
-  const codes = { 0: "Clear", 1: "Mostly clear", 2: "Partly cloudy", 3: "Cloudy", 45: "Fog", 48: "Fog", 51: "Drizzle", 53: "Drizzle", 55: "Drizzle", 61: "Rain", 63: "Rain", 65: "Heavy rain", 80: "Showers", 81: "Showers", 82: "Heavy showers", 95: "Thunderstorm" };
-  try {
-    const ctl = new AbortController(); setTimeout(() => ctl.abort(), 5000);
-    const r = await fetch("https://api.open-meteo.com/v1/forecast?latitude=12.97&longitude=77.59&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=Asia%2FKolkata&forecast_days=1", { signal: ctl.signal });
-    if (!r.ok) throw 0;
-    const d = await r.json();
-    weather = { t: d.current.temperature_2m, code: d.current.weather_code, label: codes[d.current.weather_code] || "Weather", hi: d.daily.temperature_2m_max[0], lo: d.daily.temperature_2m_min[0] };
-  } catch { weather = null; }
-  renderWeather();
-}
-function renderCal() {
-  const el = $("#w-cal"); if (!el) return;
-  const now = new Date(), y = now.getFullYear(), m = now.getMonth(), first = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate();
-  const cells = [...Array(first).fill(""), ...Array.from({ length: days }, (_, i) => i + 1)];
-  while (cells.length % 7) cells.push("");
-  const rows = []; for (let i = 0; i < cells.length; i += 7) rows.push(cells.slice(i, i + 7));
-  el.innerHTML = `<h3>${now.toLocaleDateString(undefined, { weekday: "long" })}</h3><div class="cal-day">${now.getDate()}</div><table aria-label="${esc(now.toLocaleDateString(undefined, { month: "long", year: "numeric" }))}"><thead><tr>${["S", "M", "T", "W", "T", "F", "S"].map(d => `<th scope="col">${d}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(d => `<td class="${d === now.getDate() ? "today" : d && d < now.getDate() ? "past" : ""}">${d ? `<span>${d}</span>` : ""}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
-}
 function tick() {
   const now = new Date();
   $("#clock").textContent = now.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" }).replace(",", "") + "  " + now.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
   const pt = $(".mb-ph-time"); if (pt) pt.textContent = now.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }).replace(/\s?[AP]M/i, "");
   $$("[data-livetime]").forEach(e => e.textContent = timeIn(P.person.timezone));
+  renderClocks();
 }
 
 /* ============ Menu bar ============ */
@@ -211,14 +341,14 @@ function showMenu(items, x, y, btn) {
   menu.hidden = false;
   const w = menu.offsetWidth, h = menu.offsetHeight;
   menu.style.left = Math.max(4, Math.min(x, innerWidth - w - 4)) + "px";
-  menu.style.top = Math.max(26, Math.min(y, innerHeight - h - 4)) + "px";
+  menu.style.top = Math.max(32, Math.min(y, innerHeight - h - 4)) + "px";
   if (btn) { btn.setAttribute("aria-expanded", "true"); openMenuBtn = btn; }
 }
 function openMenu(btn, viaKey) {
   const key = btn.dataset.menu;
   closeMenus();
   const r = btn.getBoundingClientRect();
-  showMenu(MENUS[key](), r.left, 24, btn);
+  showMenu(MENUS[key](), r.left, r.bottom + 3, btn);
   if (viaKey) $("button:not([aria-disabled])", menu)?.focus();
 }
 menu.addEventListener("click", e => {
@@ -236,7 +366,25 @@ menu.addEventListener("keydown", e => {
   else if (e.key === "Escape") { const b = openMenuBtn; closeMenus(); b?.focus(); }
 });
 function menubar() {
-  $(".mb-logo").innerHTML = `<i aria-hidden="true"><b>${esc(P.person.initials)}</b></i>`;
+  $("#mb-mark").innerHTML = `<svg viewBox="0 0 44 26" aria-hidden="true"><g class="eyes"><path class="eye" d="M14.5 6.8v4.4"/><path class="eye" d="M29.5 6.8v4.4"/></g><path class="smile" d="M11.5 16.2c5.6 6.2 15.4 6.2 21 0"/></svg>`;
+  $("#mb-sound").innerHTML = `<svg viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0116 0v2"/><rect x="3.5" y="13.5" width="4.5" height="7" rx="1.6"/><rect x="16" y="13.5" width="4.5" height="7" rx="1.6"/></svg>`;
+  const mark = $("#mb-mark");
+  let raf = 0;
+  addEventListener("pointermove", e => {
+    if (reduced() || raf) return;
+    raf = requestAnimationFrame(() => {
+      raf = 0;
+      const r = mark.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2), d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 260);
+      mark.style.setProperty("--ex", (dx / d * 1.8 * k).toFixed(2) + "px");
+      mark.style.setProperty("--ey", (dy / d * 1.4 * k).toFixed(2) + "px");
+    });
+  }, { passive: true });
+  const hellos = [`Hi! I’m ${P.person.first}. Have a look around.`, "Double-click anything on the desktop.", "Try the nature sounds in the menu bar.", `${CMD}K searches everything.`];
+  let hi = 0;
+  mark.onclick = () => { mark.classList.remove("hi"); void mark.offsetWidth; mark.classList.add("hi"); toast(hellos[hi++ % hellos.length]); };
+  $$("[data-nav]").forEach(b => b.onclick = e => { e.stopPropagation(); closeMenus(); const k = b.dataset.nav; if (k === "resume") openApp("resume", null, b); else openFinder(k, b); });
+  $("#mb-hello").onclick = e => { e.stopPropagation(); closeMenus(); openApp("mail", null, e.currentTarget); };
+  $("#mb-sound").onclick = e => { e.stopPropagation(); Sound.toggle(); };
   $(".mb-wifi").innerHTML = `<svg viewBox="0 0 24 24"><path d="M2.5 9a14 14 0 0119 0M5.8 12.4a9.3 9.3 0 0112.4 0M9.1 15.8a4.6 4.6 0 015.8 0"/><circle cx="12" cy="19" r="1.2" fill="currentColor" stroke="none"/></svg>`;
   $(".mb-batt").innerHTML = `<svg viewBox="0 0 27 13"><rect x=".7" y=".7" width="22.6" height="11.6" rx="3.4" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/><rect x="2.4" y="2.4" width="16" height="8.2" rx="2" fill="currentColor" stroke="none"/><path d="M24.8 4.4v4.2c.9-.3 1.5-1.1 1.5-2.1s-.6-1.8-1.5-2.1z" fill="currentColor" fill-opacity=".45" stroke="none"/></svg>`;
   $(".sp-ic").innerHTML = `<svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>`;
@@ -308,14 +456,14 @@ function focusWin(w, takeFocus) {
   if (!w) return;
   w.el.style.zIndex = ++Z;
   wins.forEach(o => o.el.classList.toggle("front", o === w));
-  $(".mb-app").textContent = w.appName || "Portfolio";
+  
   setHash(w.route ? w.route() : "");
   if (takeFocus) w.el.focus({ preventScroll: true });
   updateDock();
 }
 function afterClose() {
   const f = front();
-  if (f) focusWin(f); else { $(".mb-app").textContent = "Finder"; setHash(""); }
+  if (f) focusWin(f); else setHash("");
   root.classList.toggle("sheet-open", isPhone() && !!f);
   updateDock();
 }
@@ -491,9 +639,18 @@ function bounce(app) {
 }
 
 /* ============ Desktop: icons, selection, context menu ============ */
+const sketchSVG = `<svg viewBox="0 0 60 60" aria-hidden="true"><rect x="10" y="8" width="42" height="48" rx="4" fill="#f2a7b8"/><rect x="14" y="8" width="38" height="48" rx="3" fill="#fbeff2"/><path d="M22 40c4-12 9-16 13-14s-2 9 3 10 5-7 8-6" fill="none" stroke="#e05a7c" stroke-width="2.4" stroke-linecap="round"/><circle cx="40" cy="19" r="4" fill="#ffd166"/>${[14, 20, 26, 32, 38, 44, 50].map(y => `<rect x="7" y="${y - 1.5}" width="8" height="3" rx="1.5" fill="#8d8f96"/>`).join("")}</svg>`;
+const mailSVG = `<svg viewBox="0 0 60 60" aria-hidden="true"><rect x="6" y="14" width="48" height="34" rx="4" fill="#fffdf7" stroke="#e6e1d6"/><path d="M8 17l22 17 22-17" fill="none" stroke="#d9d2c4" stroke-width="2"/><circle cx="44" cy="40" r="7" fill="#ef5a5a"/><path d="M41 40l2 2 4-4" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const dribbble = P.person.links.find(l => /dribbble/i.test(l.label));
 const DESK = [
-  { id: "finder", label: "Portfolio", art: () => I.folder(), open: o => openFinder("work", o) },
+  { id: "finder", label: "Case studies", art: () => I.folder(), open: o => openFinder("work", o) },
+  { id: "fullbound", label: "Fullbound", thumb: "fullbound", open: o => openCase("fullbound", o) },
+  { id: "clientx", label: "ClientX", thumb: "clientx", open: o => openCase("clientx", o) },
   { id: "resume", label: "Résumé.pdf", art: () => I.pdf(), open: o => openApp("resume", null, o) },
+  ...(P.media.portrait ? [{ id: "me", label: "me.jpg", art: () => `<span class="polaroid"><img src="${esc(P.media.portrait)}" alt=""></span>`, open: o => openFinder("about", o) }] : []),
+  { id: "note", label: "read me", art: () => `<span class="sticky">psst… everything here opens</span>`, open: o => openApp("notes", null, o) },
+  { id: "hello", label: "Say hello", art: () => mailSVG, open: o => openApp("mail", null, o) },
+  ...(dribbble ? [{ id: "sketch", label: "Sketchbook", art: () => sketchSVG, open: () => window.open(dribbble.url, "_blank", "noopener") }] : []),
   ...(P.media.introVideo ? [{ id: "intro", label: "Intro.mov", art: () => I.app("intro"), open: o => openApp("intro", null, o) }] : [])
 ];
 function renderDesk() {
@@ -508,7 +665,7 @@ function renderDesk() {
     b.ondblclick = () => d.open(b.querySelector(".art"));
     b.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); d.open(b); } };
   });
-  deskEl.addEventListener("pointerdown", e => { if (e.target === deskEl || e.target.closest(".desk-icons") === e.target) { selectDesk(null); startLasso(e); } });
+  deskEl.addEventListener("pointerdown", e => { if (e.target === deskEl || e.target.matches(".home,.hero,.desk-icons,.widgets")) { selectDesk(null); startLasso(e); } });
   deskEl.addEventListener("contextmenu", e => {
     if (e.target.closest(".win,.dock,.widget")) return;
     e.preventDefault();
@@ -944,7 +1101,6 @@ function route() {
     if (caseById(h)) { openFinder("work"); openCase(h); }
     else if (secById(h)) openFinder(h);
     else if (h.startsWith("app-")) openApp(h.slice(4));
-    else openFinder("work");
   } finally { routing = false; }
   const f = front(); if (f?.route) setHash(f.route());
 }
@@ -992,7 +1148,7 @@ function fitWindows() {
   root.classList.toggle("sheet-open", isPhone() && !!front());
 }
 function start() {
-  applyPrefs(); menubar(); renderDock(); renderDesk(); tick();
+  applyPrefs(); menubar(); renderDock(); renderHero(); renderDesk(); renderWidgets(); tick(); loadWeather();
   setInterval(tick, 15000);
   if (!$(".mb-ph-time")) $(".mb-left").insertAdjacentHTML("afterbegin", `<span class="mb-ph-time"></span>`), tick();
   const wp = new Image(); wp.onload = () => $(".wallpaper").style.setProperty("--wp-ready", 1); wp.src = "img/wallpaper.jpg";

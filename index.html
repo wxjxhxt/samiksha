@@ -14,38 +14,39 @@
 <link rel="preload" as="image" href="img/wallpaper.jpg">
 </head>
 <body>
-<a class="skip" href="#main-window">Skip to portfolio</a>
-
-  <p>Hi, I’m Samiksha</p>
-  <i class="boot-bar"><b></b></i>
-</div>
+<a class="skip" href="#hero">Skip to portfolio</a>
 
 <div class="wallpaper" aria-hidden="true"></div>
 
 <header class="menubar" role="menubar" aria-label="Menu bar">
   <div class="mb-left">
-    <button class="mb-logo" data-menu="system" aria-haspopup="true" aria-label="Portfolio menu">SM</button>
-    <button class="mb-app" data-menu="app" aria-haspopup="true">Finder</button>
-    <button class="mb-item" data-menu="file" aria-haspopup="true">File</button>
-    <button class="mb-item" data-menu="edit" aria-haspopup="true">Edit</button>
-    <button class="mb-item" data-menu="view" aria-haspopup="true">View</button>
-    <button class="mb-item" data-menu="go" aria-haspopup="true">Go</button>
-    <button class="mb-item" data-menu="window" aria-haspopup="true">Window</button>
-    <button class="mb-item" data-menu="help" aria-haspopup="true">Help</button>
+    <button class="mb-logo" data-menu="system" aria-haspopup="true" aria-label="Samiksha menu">samiksha</button>
+    <nav class="mb-nav" aria-label="Pages">
+      <button data-nav="work">work</button>
+      <button data-nav="about">about</button>
+      <button data-nav="resume">résumé</button>
+      <button data-nav="contact">contact</button>
+    </nav>
   </div>
+  <button class="mb-mark" id="mb-mark" aria-label="Say hi to Samiksha"></button>
   <div class="mb-right">
     <span class="mb-status mb-wifi" aria-hidden="true"></span>
+    <button class="mb-icon" id="mb-sound" aria-pressed="false" aria-label="Play calm nature sounds"></button>
     <span class="mb-status mb-batt" aria-hidden="true"><i></i></span>
     <button class="mb-icon" id="mb-search" aria-label="Search the portfolio (Ctrl or Command K)"></button>
     <button class="mb-icon" id="mb-cc" aria-label="Control Centre: appearance" aria-haspopup="true"></button>
     <button class="mb-clock" id="clock" aria-label="Date and time"></button>
+    <button class="mb-cta" id="mb-hello">say hello</button>
   </div>
 </header>
 <div id="menu" class="menu" role="menu" hidden></div>
 <div id="cc" class="cc" hidden></div>
 
 <main class="desktop" id="desktop" aria-label="Desktop">
-  <section class="desk-icons" id="desk-icons" aria-label="Desktop items"></section>
+  <div class="home" id="home">
+    <section class="hero" id="hero" aria-label="Samiksha Malge"></section>
+    <aside class="widgets" id="widgets" aria-label="Widgets"></aside>
+  </div>
   <div id="windows"></div>
 </main>
 
