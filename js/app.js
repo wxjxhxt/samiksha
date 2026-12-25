@@ -324,8 +324,13 @@ const MENUS = {
   go: () => { const f = wins.get("finder"); return [["Back", "nav:-1", "", !f || f.idx <= 0], ["Forward", "nav:1", "", !f || f.idx >= f.hist.length - 1], "-", ...SECTIONS.map(s => [s.label, "go:" + s.id]), "-", { h: "Case studies" }, ...P.cases.map(c => [c.name, "case:" + c.id])]; },
   window: () => [["Minimise", "win:min", "", !front()], ["Zoom", "win:zoom", "", !front()], "-", ["Bring All to Front", "win:all", "", !wins.size], ...(wins.size ? ["-"] : []), ...[...wins.values()].map(w => [w.title, "focus:" + w.id, "", false, w === front()])],
   help: () => [["Search Portfolio", "spot", CMD + "K"], ["Keyboard Shortcuts", "app:notes:keys"], "-", ["Contact Samiksha", "go:contact"]],
+  sound: () => soundMenu(),
   clock: () => [{ h: "Clocks" }, ["Your time  " + new Date().toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }), "", "", true], ["Bengaluru  " + timeIn(P.person.timezone), "go:about"]]
 };
+function soundMenu() {
+  const on = Sound.playing;
+  return [{ h: "Nature sounds" }, ...TRACKS.map((t, i) => [t.t, "snd:pick:" + i, "", false, i === Sound.idx]), "-", [on ? "Pause" : "Play " + TRACKS[Sound.idx].t, "snd:toggle"]];
+}
 function closeMenus() {
   menu.hidden = true; cc.hidden = true;
   $$('.menubar [aria-expanded="true"]').forEach(b => b.setAttribute("aria-expanded", "false"));
@@ -366,25 +371,23 @@ menu.addEventListener("keydown", e => {
   else if (e.key === "Escape") { const b = openMenuBtn; closeMenus(); b?.focus(); }
 });
 function menubar() {
-  $("#mb-mark").innerHTML = `<svg viewBox="0 0 44 26" aria-hidden="true"><g class="eyes"><path class="eye" d="M14.5 6.8v4.4"/><path class="eye" d="M29.5 6.8v4.4"/></g><path class="smile" d="M11.5 16.2c5.6 6.2 15.4 6.2 21 0"/></svg>`;
+  $("#mb-mark").innerHTML = `<svg class="logo-s" viewBox="0 0 140 192" aria-hidden="true"><defs>
+    <mask id="ls-ink" maskUnits="userSpaceOnUse" x="0" y="0" width="140" height="192"><image href="img/logo-s.png" width="140" height="192"/></mask>
+    <mask id="ls-draw" maskUnits="userSpaceOnUse" x="0" y="0" width="140" height="192"><path class="ls-pen" pathLength="1" d="M131.7 18.3C126.4 17.0 111.4 11.1 100.0 10.5C88.6 9.9 74.4 11.2 63.3 14.5C52.2 17.8 41.5 24.4 33.3 30.0C25.1 35.6 16.7 42.6 14.0 48.3C11.3 54.0 12.1 60.0 17.0 64.0C21.9 68.0 33.6 68.1 43.3 72.0C53.0 75.9 73.0 80.1 75.0 87.3C77.0 94.5 62.3 105.0 55.3 115.1C48.3 125.2 38.0 138.3 33.0 148.0C27.9 157.7 24.5 167.0 25.0 173.0C25.5 179.0 29.9 183.8 36.0 184.0C42.1 184.2 53.1 181.1 61.8 174.0C70.5 166.9 80.6 152.8 88.0 141.3C95.4 129.9 101.1 116.2 106.0 105.3C110.9 94.4 113.1 83.7 117.4 76.0C121.7 68.3 129.6 61.8 132.0 59.0" fill="none" stroke="#fff" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/></mask></defs>
+    <g mask="url(#ls-draw)"><rect width="140" height="192" fill="currentColor" mask="url(#ls-ink)"/></g></svg>`;
   $("#mb-sound").innerHTML = `<svg viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0116 0v2"/><rect x="3.5" y="13.5" width="4.5" height="7" rx="1.6"/><rect x="16" y="13.5" width="4.5" height="7" rx="1.6"/></svg>`;
   const mark = $("#mb-mark");
-  let raf = 0;
-  addEventListener("pointermove", e => {
-    if (reduced() || raf) return;
-    raf = requestAnimationFrame(() => {
-      raf = 0;
-      const r = mark.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2), d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 260);
-      mark.style.setProperty("--ex", (dx / d * 1.8 * k).toFixed(2) + "px");
-      mark.style.setProperty("--ey", (dy / d * 1.4 * k).toFixed(2) + "px");
-    });
-  }, { passive: true });
-  const hellos = [`Hi! I’m ${P.person.first}. Have a look around.`, "Double-click anything on the desktop.", "Try the nature sounds in the menu bar.", `${CMD}K searches everything.`];
+  const write = () => { if (reduced()) return; mark.classList.remove("write"); void mark.offsetWidth; mark.classList.add("write"); };
+  write();
+  let lastWrite = Date.now();
+  mark.addEventListener("pointerenter", () => { if (Date.now() - lastWrite > 1600) { lastWrite = Date.now(); write(); } });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) write(); });
+  const hellos = [`Hi! I’m ${P.person.first}. Have a look around.`, "Double-click anything on the desktop.", "The headphones play calm nature sounds.", `${CMD}K searches everything.`];
   let hi = 0;
-  mark.onclick = () => { mark.classList.remove("hi"); void mark.offsetWidth; mark.classList.add("hi"); toast(hellos[hi++ % hellos.length]); };
+  mark.onclick = () => { lastWrite = Date.now(); write(); toast(hellos[hi++ % hellos.length]); };
   $$("[data-nav]").forEach(b => b.onclick = e => { e.stopPropagation(); closeMenus(); const k = b.dataset.nav; if (k === "resume") openApp("resume", null, b); else openFinder(k, b); });
   $("#mb-hello").onclick = e => { e.stopPropagation(); closeMenus(); openApp("mail", null, e.currentTarget); };
-  $("#mb-sound").onclick = e => { e.stopPropagation(); Sound.toggle(); };
+  $("#mb-sound").onclick = e => { e.stopPropagation(); const b = e.currentTarget; if (openMenuBtn === b) return closeMenus(); closeMenus(); const r = b.getBoundingClientRect(); showMenu(soundMenu(), r.left, r.bottom + 3, b); };
   $(".mb-wifi").innerHTML = `<svg viewBox="0 0 24 24"><path d="M2.5 9a14 14 0 0119 0M5.8 12.4a9.3 9.3 0 0112.4 0M9.1 15.8a4.6 4.6 0 015.8 0"/><circle cx="12" cy="19" r="1.2" fill="currentColor" stroke="none"/></svg>`;
   $(".mb-batt").innerHTML = `<svg viewBox="0 0 27 13"><rect x=".7" y=".7" width="22.6" height="11.6" rx="3.4" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/><rect x="2.4" y="2.4" width="16" height="8.2" rx="2" fill="currentColor" stroke="none"/><path d="M24.8 4.4v4.2c.9-.3 1.5-1.1 1.5-2.1s-.6-1.8-1.5-2.1z" fill="currentColor" fill-opacity=".45" stroke="none"/></svg>`;
   $(".sp-ic").innerHTML = `<svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>`;
@@ -432,6 +435,7 @@ function run(act) {
     case "widgets": setPref("widgets", !prefs.widgets); break;
     case "copy": v === "email" ? copy(P.person.email, "Email address copied") : copy(location.href, "Link copied"); break;
     case "spot": openSpot(); break;
+    case "snd": if (v === "pick") { Sound.pick(+w); if (!Sound.playing) Sound.toggle(); } else Sound.toggle(); toast(Sound.playing ? "Playing " + TRACKS[Sound.idx].t : "Sounds paused"); break;
     case "restart": sessionStorage.removeItem("sm-booted"); location.hash = ""; location.reload(); break;
     case "win":
       if (v === "close" && f) closeWin(f);
@@ -1148,7 +1152,7 @@ function fitWindows() {
   root.classList.toggle("sheet-open", isPhone() && !!front());
 }
 function start() {
-  applyPrefs(); menubar(); renderDock(); renderHero(); renderDesk(); renderWidgets(); tick(); loadWeather();
+  applyPrefs(); menubar(); renderDock(); renderHero(); renderDesk(); tick();
   setInterval(tick, 15000);
   if (!$(".mb-ph-time")) $(".mb-left").insertAdjacentHTML("afterbegin", `<span class="mb-ph-time"></span>`), tick();
   const wp = new Image(); wp.onload = () => $(".wallpaper").style.setProperty("--wp-ready", 1); wp.src = "img/wallpaper.jpg";

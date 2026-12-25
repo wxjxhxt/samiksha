@@ -22,7 +22,7 @@ window.PORTFOLIO = {
     role: "Product Designer",
     city: "Bengaluru, India",
     timezone: "Asia/Kolkata",
-    availability: "Open to Saudi Arabia and global opportunities",
+    availability: "Open to global opportunities",
     headline: "Making digital products feel a little more human.",
     since: "Designing interfaces since August 2023.",
     intro: "I design products around how people think, work and interact. I’m a Product Designer focused on UX, product workflows and web applications, from understanding the problem to structuring journeys and designing intuitive experiences.",
@@ -400,7 +400,7 @@ window.PORTFOLIO = {
 
   /* Messages app: quick questions and answers, in Samiksha's words. */
   qa: [
-    ["Are you open to work?", "I’m a Product Designer at Continum, and I’m open to opportunities in Saudi Arabia and globally. Email me if you have a role in mind."],
+    ["Are you open to work?", "I’m a Product Designer at Continum, and I’m open to opportunities worldwide. Email me if you have a role in mind."],
     ["What do you design?", "SaaS products, web apps, websites and landing pages."],
     ["What tools do you use?", "Figma and Framer most days, plus Canva and Shopify, and AI tools for research, ideation and rapid prototyping."],
     ["How can I reach you?", "Email or LinkedIn work best. Both are in Contact."]
