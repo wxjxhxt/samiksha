@@ -233,14 +233,15 @@ const Sound = (() => {
   function ensure() {
     if (ctx) return true;
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) { toast("Sound isn’t supported in this browser."); return false; }
-    ctx = new AC(); master = ctx.createGain(); master.gain.value = .8; master.connect(ctx.destination); return true;
+    ctx = new AC(); master = ctx.createGain(); master.gain.value = store.get("vol", .7); master.connect(ctx.destination); return true;
   }
   function play() { if (!ensure()) return; ctx.resume?.(); voice?.stop(); voice = build(TRACKS[idx].id); playing = true; sync(); }
   function pause() { voice?.stop(); voice = null; playing = false; sync(); }
-  function sync() { renderMusic(); $("#mb-sound")?.setAttribute("aria-pressed", playing); root.classList.toggle("sound-on", playing); }
+  function sync() { renderMusic(); if (!cc.hidden) renderCC(); if (pillState.kind === "music") showMusicPill(); $("#mb-sound")?.setAttribute("aria-pressed", playing); root.classList.toggle("sound-on", playing); }
   return {
     get playing() { return playing; }, get idx() { return idx; },
     toggle() { playing ? pause() : play(); },
+    vol(v) { store.set("vol", v); if (master) master.gain.setTargetAtTime(v, ctx.currentTime, .05); },
     pick(i) { idx = (i + TRACKS.length) % TRACKS.length; store.set("track", idx); if (playing) play(); else sync(); }
   };
 })();
@@ -327,6 +328,43 @@ const MENUS = {
   sound: () => soundMenu(),
   clock: () => [{ h: "Clocks" }, ["Your time  " + new Date().toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }), "", "", true], ["Bengaluru  " + timeIn(P.person.timezone), "go:about"]]
 };
+/* Pills under the menu bar icons: Wi-Fi, AirPods and Now Playing */
+const WIFI_SVG = `<svg viewBox="0 0 24 24"><path d="M2.5 9a14 14 0 0119 0M5.8 12.4a9.3 9.3 0 0112.4 0M9.1 15.8a4.6 4.6 0 015.8 0"/><circle cx="12" cy="19" r="1.2" fill="currentColor" stroke="none"/></svg>`;
+const PODS_SVG = `<svg viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0116 0v2"/><rect x="3.5" y="13.5" width="4.5" height="7" rx="1.6"/><rect x="16" y="13.5" width="4.5" height="7" rx="1.6"/></svg>`;
+const OK_SVG = `<svg class="ok" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
+const pillEl = $("#pill");
+const pillState = { kind: null, t: 0 };
+function placePill(btn) {
+  const r = btn.getBoundingClientRect();
+  pillEl.style.left = Math.min(innerWidth - pillEl.offsetWidth - 8, Math.max(8, r.left + r.width / 2 - pillEl.offsetWidth / 2)) + "px";
+}
+function showPill(btn, html, kind) {
+  clearTimeout(pillState.t);
+  pillEl.innerHTML = html; pillEl.className = "mbpill " + kind; pillState.kind = kind;
+  placePill(btn);
+  requestAnimationFrame(() => pillEl.classList.add("show"));
+}
+function hidePill(force) {
+  if (pillState.kind === "music" && !force) return;
+  clearTimeout(pillState.t);
+  pillState.t = setTimeout(() => { pillEl.classList.remove("show"); pillState.kind = null; }, force ? 0 : 140);
+}
+function hoverPill(btn, html) {
+  btn.addEventListener("pointerenter", () => { if (pillState.kind !== "music") showPill(btn, html(), "hint"); });
+  btn.addEventListener("pointerleave", () => hidePill());
+  btn.addEventListener("focus", () => { if (pillState.kind !== "music") showPill(btn, html(), "hint"); });
+  btn.addEventListener("blur", () => hidePill());
+  if (btn.id === "mb-wifi") btn.onclick = e => { e.stopPropagation(); closeMenus(); pillState.kind === "hint" && pillEl.classList.contains("show") ? hidePill(true) : showPill(btn, html(), "hint"); };
+}
+function showMusicPill(btn) {
+  const t = TRACKS[Sound.idx], on = Sound.playing;
+  showPill(btn || $("#mb-sound"), `<span class="np-art">${trackArt(t.id)}</span><button class="np-name" data-np="next" aria-label="Next sound: ${esc(TRACKS[(Sound.idx + 1) % TRACKS.length].t)}">${esc(t.t)}</button>
+    <span class="np-wave${on ? " on" : ""}" aria-hidden="true">${"<i></i>".repeat(6)}</span>
+    <button class="np-play" data-np="play" aria-label="${on ? "Pause" : "Play"} ${esc(t.t)}">${on ? `<svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>` : `<svg viewBox="0 0 24 24"><path d="M7 4.8v14.4c0 .8.9 1.3 1.6.8l11-7.2a1 1 0 000-1.6l-11-7.2C7.9 3.5 7 4 7 4.8z"/></svg>`}</button>`, "music");
+  $("[data-np=play]", pillEl).onclick = e => { e.stopPropagation(); Sound.toggle(); };
+  $("[data-np=next]", pillEl).onclick = e => { e.stopPropagation(); Sound.pick(Sound.idx + 1); if (!Sound.playing) Sound.toggle(); };
+}
+document.addEventListener("pointerdown", e => { if (pillState.kind === "music" && !e.target.closest(".mbpill,#mb-sound")) hidePill(true); });
 function soundMenu() {
   const on = Sound.playing;
   return [{ h: "Nature sounds" }, ...TRACKS.map((t, i) => [t.t, "snd:pick:" + i, "", false, i === Sound.idx]), "-", [on ? "Pause" : "Play " + TRACKS[Sound.idx].t, "snd:toggle"]];
@@ -387,8 +425,12 @@ function menubar() {
   mark.onclick = () => { lastWrite = Date.now(); write(); toast(hellos[hi++ % hellos.length]); };
   $$("[data-nav]").forEach(b => b.onclick = e => { e.stopPropagation(); closeMenus(); const k = b.dataset.nav; if (k === "resume") openApp("resume", null, b); else openFinder(k, b); });
   $("#mb-hello").onclick = e => { e.stopPropagation(); closeMenus(); openApp("mail", null, e.currentTarget); };
-  $("#mb-sound").onclick = e => { e.stopPropagation(); const b = e.currentTarget; if (openMenuBtn === b) return closeMenus(); closeMenus(); const r = b.getBoundingClientRect(); showMenu(soundMenu(), r.left, r.bottom + 3, b); };
-  $(".mb-wifi").innerHTML = `<svg viewBox="0 0 24 24"><path d="M2.5 9a14 14 0 0119 0M5.8 12.4a9.3 9.3 0 0112.4 0M9.1 15.8a4.6 4.6 0 015.8 0"/><circle cx="12" cy="19" r="1.2" fill="currentColor" stroke="none"/></svg>`;
+  $("#mb-sound").onclick = e => { e.stopPropagation(); closeMenus(); if (pillState.kind === "music") return hidePill(true); showMusicPill(e.currentTarget); };
+  $("#mb-wifi").innerHTML = WIFI_SVG;
+  $("#mb-wifi").setAttribute("aria-label", `Wi-Fi: connected to ${P.experience[0].org}`);
+  $("#mb-sound").setAttribute("aria-label", "Sam’s AirPods. Play nature sounds");
+  hoverPill($("#mb-wifi"), () => `${WIFI_SVG}<b>${esc(P.experience[0].org)}</b>${OK_SVG}`);
+  hoverPill($("#mb-sound"), () => `${PODS_SVG}<b>sam’s airpods</b>${OK_SVG}`);
   $(".mb-batt").innerHTML = `<svg viewBox="0 0 27 13"><rect x=".7" y=".7" width="22.6" height="11.6" rx="3.4" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/><rect x="2.4" y="2.4" width="16" height="8.2" rx="2" fill="currentColor" stroke="none"/><path d="M24.8 4.4v4.2c.9-.3 1.5-1.1 1.5-2.1s-.6-1.8-1.5-2.1z" fill="currentColor" fill-opacity=".45" stroke="none"/></svg>`;
   $(".sp-ic").innerHTML = `<svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>`;
   $("#mb-search").innerHTML = `<svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>`;
@@ -403,17 +445,58 @@ function menubar() {
   $("#mb-cc").onclick = e => { e.stopPropagation(); if (!cc.hidden) closeMenus(); else { closeMenus(); renderCC(); } };
   document.addEventListener("pointerdown", e => { if (!e.target.closest(".menu,.cc,.menubar")) closeMenus(); });
 }
+/* Control Centre, in the style of macOS Tahoe: glass tiles that float over the wallpaper */
+const CC_IC = {
+  wifi: WIFI_SVG,
+  bt: `<svg viewBox="0 0 24 24"><path d="M7 7.5l10 9-5 4.5V3l5 4.5-10 9"/></svg>`,
+  sun: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/></svg>`,
+  moon: `<svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z" fill="currentColor"/></svg>`,
+  contrast: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 010 17z" fill="currentColor"/></svg>`,
+  motion: `<svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>`,
+  copy: `<svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"/></svg>`,
+  search: `<svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>`,
+  palette: `<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 000 18c1.4 0 2-1 1.5-2.2-.6-1.3.3-2.8 1.8-2.8H17a4 4 0 004-4c0-5-4-9-9-9z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10" cy="7" r="1.2" fill="currentColor"/><circle cx="15" cy="7.5" r="1.2" fill="currentColor"/></svg>`,
+  vlo: `<svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/></svg>`,
+  vhi: `<svg viewBox="0 0 24 24"><path d="M3 9.5h3.5L11 5.5v13l-4.5-4H3z" fill="currentColor"/><path d="M14.5 9a4 4 0 010 6M17 6.5a7.5 7.5 0 010 11"/></svg>`,
+  prev: `<svg viewBox="0 0 24 24"><path d="M11 6L3 12l8 6zM21 6l-8 6 8 6z" fill="currentColor" stroke="none"/></svg>`,
+  next: `<svg viewBox="0 0 24 24"><path d="M13 6l8 6-8 6zM3 6l8 6-8 6z" fill="currentColor" stroke="none"/></svg>`,
+  play: `<svg viewBox="0 0 24 24"><path d="M7 4.8v14.4c0 .8.9 1.3 1.6.8l11-7.2a1 1 0 000-1.6l-11-7.2C7.9 3.5 7 4 7 4.8z" fill="currentColor" stroke="none"/></svg>`,
+  pause: `<svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1.2" fill="currentColor" stroke="none"/><rect x="14" y="5" width="4" height="14" rx="1.2" fill="currentColor" stroke="none"/></svg>`
+};
 function renderCC() {
+  const t = TRACKS[Sound.idx], on = Sound.playing, dark = isDark();
+  const themeName = { light: "Light", dark: "Dark", auto: "Auto" }[prefs.theme];
+  const acc = ACCENTS.find(a => a[1] === prefs.accent) || ACCENTS[0];
   cc.innerHTML = `
-    <div class="cc-tile">${[["widgets", "Widgets", "On the desktop", "grid"], ["reduce", "Reduce motion", "Fewer animations", "layers"]].map(([k, t, s, ic]) => `<button class="cc-row" data-pref-toggle="${k}" aria-pressed="${!!prefs[k]}"><span class="cc-dot">${L(ic)}</span><span><b>${t}</b><small>${s}</small></span></button>`).join("")}</div>
-    <div class="cc-tile"><button class="cc-row" data-cc="copy"><span class="cc-dot">${L("copy")}</span><span><b>Copy email</b><small>${esc(P.person.email)}</small></span></button><button class="cc-row" data-cc="spot"><span class="cc-dot">${L("search")}</span><span><b>Search</b><small>${CMD}K</small></span></button></div>
-    <div class="cc-tile wide"><h4>Appearance</h4><div class="cc-seg">${[["light", "Light", "sun"], ["dark", "Dark", "moon"], ["auto", "Auto", "toggles"]].map(([k, t, ic]) => `<button data-pref-theme="${k}" aria-pressed="${prefs.theme === k}">${L(ic)}${t}</button>`).join("")}</div></div>
-    <div class="cc-tile wide"><h4>Accent colour</h4><div class="swatches">${ACCENTS.map(([n, c]) => `<button class="swatch" style="--c:${c}" data-pref-accent="${c}" aria-label="${n}" aria-pressed="${prefs.accent === c}"></button>`).join("")}</div></div>`;
+    <div class="ct pill2 on"><span class="ci">${CC_IC.wifi}</span><span class="ctx"><b>Wi-Fi</b><small>${esc(P.experience[0].org)}</small></span></div>
+    <div class="ct np"><span class="np-a">${trackArt(t.id)}</span><b>${esc(t.t)}</b><span class="np-c"><button data-cc="prev" aria-label="Previous sound">${CC_IC.prev}</button><button data-cc="play" class="big" aria-label="${on ? "Pause" : "Play"} ${esc(t.t)}">${on ? CC_IC.pause : CC_IC.play}</button><button data-cc="next" aria-label="Next sound">${CC_IC.next}</button></span></div>
+    <div class="ct pill2 on"><span class="ci">${CC_IC.bt}</span><span class="ctx"><b>Bluetooth</b><small>sam’s airpods</small></span></div>
+    <button class="ct pill2" data-cc="theme"><span class="ci">${prefs.theme === "dark" ? CC_IC.moon : prefs.theme === "light" ? CC_IC.sun : CC_IC.contrast}</span><span class="ctx"><b>Appearance</b><small>${themeName}</small></span></button>
+    <button class="ct round" data-cc="spot" aria-label="Search the portfolio">${CC_IC.search}</button>
+    <button class="ct round" data-cc="copy" aria-label="Copy email address">${CC_IC.copy}</button>
+    <button class="ct round${dark ? " lit" : ""}" data-cc="dark" aria-pressed="${dark}" aria-label="Dark mode">${CC_IC.contrast}</button>
+    <button class="ct round${prefs.reduce ? " lit" : ""}" data-cc="reduce" aria-pressed="${!!prefs.reduce}" aria-label="Reduce motion">${CC_IC.motion}</button>
+    <button class="ct pill2" data-cc="accent"><span class="ci" style="color:${acc[1]}">${CC_IC.palette}</span><span class="ctx"><b>Accent</b><small>${acc[0]}</small></span></button>
+    <div class="ct slide"><b>Display</b><label class="sl">${CC_IC.sun}<input type="range" min="0.45" max="1" step="0.01" value="${store.get("dim", 1)}" data-cc="dim" aria-label="Desktop brightness">${CC_IC.sun}</label></div>
+    <div class="ct slide"><b>Sound</b><label class="sl">${CC_IC.vlo}<input type="range" min="0" max="1" step="0.01" value="${store.get("vol", .7)}" data-cc="vol" aria-label="Nature sounds volume">${CC_IC.vhi}</label></div>
+    <button class="cc-edit" data-cc="edit">Edit Controls</button>`;
   cc.hidden = false;
   $("#mb-cc").setAttribute("aria-expanded", "true");
-  wirePrefButtons(cc);
-  $("[data-cc=copy]", cc).onclick = () => copy(P.person.email, "Email address copied");
-  $("[data-cc=spot]", cc).onclick = () => { closeMenus(); openSpot(); };
+  const fill = r => r.style.setProperty("--v", ((r.value - r.min) / (r.max - r.min) * 100) + "%");
+  $$("input[type=range]", cc).forEach(r => { fill(r); r.oninput = () => { fill(r); if (r.dataset.cc === "vol") Sound.vol(+r.value); else { store.set("dim", +r.value); root.style.setProperty("--wp-dim", r.value); } }; });
+  $$("button[data-cc]", cc).forEach(b => b.onclick = e => {
+    e.stopPropagation();
+    const k = b.dataset.cc, order = ["light", "dark", "auto"];
+    if (k === "play") Sound.toggle();
+    else if (k === "prev" || k === "next") { Sound.pick(Sound.idx + (k === "next" ? 1 : -1)); if (!Sound.playing) Sound.toggle(); }
+    else if (k === "theme") { setPref("theme", order[(order.indexOf(prefs.theme) + 1) % 3]); renderCC(); }
+    else if (k === "dark") { setPref("theme", isDark() ? "light" : "dark"); renderCC(); }
+    else if (k === "reduce") { setPref("reduce", !prefs.reduce); renderCC(); }
+    else if (k === "accent") { const i = ACCENTS.findIndex(a => a[1] === prefs.accent); setPref("accent", ACCENTS[(i + 1) % ACCENTS.length][1]); renderCC(); }
+    else if (k === "copy") copy(P.person.email, "Email address copied");
+    else if (k === "spot") { closeMenus(); openSpot(); }
+    else if (k === "edit") { closeMenus(); openApp("settings"); }
+  });
 }
 function wirePrefButtons(scope) {
   $$("[data-pref-theme]", scope).forEach(b => b.onclick = () => setPref("theme", b.dataset.prefTheme));
@@ -1152,7 +1235,7 @@ function fitWindows() {
   root.classList.toggle("sheet-open", isPhone() && !!front());
 }
 function start() {
-  applyPrefs(); menubar(); renderDock(); renderHero(); renderDesk(); tick();
+  root.style.setProperty("--wp-dim", store.get("dim", 1)); applyPrefs(); menubar(); renderDock(); renderHero(); renderDesk(); tick();
   setInterval(tick, 15000);
   if (!$(".mb-ph-time")) $(".mb-left").insertAdjacentHTML("afterbegin", `<span class="mb-ph-time"></span>`), tick();
   const wp = new Image(); wp.onload = () => $(".wallpaper").style.setProperty("--wp-ready", 1); wp.src = "img/wallpaper.jpg";
