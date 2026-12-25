@@ -289,19 +289,18 @@ function renderWidgets() {
 }
 function renderHero() {
   const el = $("#hero"); if (!el) return;
-  const p = P.person;
+  const p = P.person, job = P.experience[0];
   el.innerHTML = `
     <div class="hero-head">
       ${P.media.portrait ? `<button class="hero-photo" data-hero="about" aria-label="About Samiksha"><img src="${esc(P.media.portrait)}" alt="Portrait of ${esc(p.name)}"></button>` : ""}
       <div class="hero-txt">
-        <p class="hero-k">${esc(p.role)} · ${esc(p.city.split(",")[0])}</p>
-        <h1>${esc(p.headline)}</h1>
-        <p class="hero-p">${esc(p.intro.split(". ")[0])}. ${esc(p.since)}</p>
+        <p class="hero-k">${esc(p.role)}</p>
+        <p class="hero-p">${esc(p.intro.split(". ")[0])}.</p>
+        <p class="hero-p">Currently a ${esc(job.role)} at ${esc(job.org)} in ${esc(p.city.split(",")[0])}, designing SaaS products, web apps and websites since August 2023.</p>
         <p class="hero-open"><i aria-hidden="true"></i>${esc(p.availability)}</p>
-        <p class="hero-links"><button class="hl primary" data-hero="work">See my work</button><button class="hl" data-hero="about">More about me ${L("arrow")}</button></p>
+        <button class="hero-more" data-hero="about">More about me →</button>
       </div>
-    </div>
-`;
+    </div>`;
   $$("[data-hero]", el).forEach(b => b.onclick = () => openFinder(b.dataset.hero, b));
 }
 
@@ -729,17 +728,17 @@ function bounce(app) {
 const sketchSVG = `<svg viewBox="0 0 60 60" aria-hidden="true"><rect x="10" y="8" width="42" height="48" rx="4" fill="#f2a7b8"/><rect x="14" y="8" width="38" height="48" rx="3" fill="#fbeff2"/><path d="M22 40c4-12 9-16 13-14s-2 9 3 10 5-7 8-6" fill="none" stroke="#e05a7c" stroke-width="2.4" stroke-linecap="round"/><circle cx="40" cy="19" r="4" fill="#ffd166"/>${[14, 20, 26, 32, 38, 44, 50].map(y => `<rect x="7" y="${y - 1.5}" width="8" height="3" rx="1.5" fill="#8d8f96"/>`).join("")}</svg>`;
 const txtSVG = `<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M14 6h22l12 12v36H14z" fill="#fff" stroke="#d6d6d6"/><path d="M36 6v12h12" fill="#ececec" stroke="#d6d6d6"/><path d="M20 28h22M20 34h22M20 40h16" stroke="#b5b5b5" stroke-width="2" stroke-linecap="round"/></svg>`;
 const dribbble = P.person.links.find(l => /dribbble/i.test(l.label));
+const mailSVG = `<svg viewBox="0 0 60 60" aria-hidden="true"><rect x="6" y="14" width="48" height="34" rx="4" fill="#fffdf7" stroke="#e6e1d6"/><path d="M8 17l22 17 22-17" fill="none" stroke="#d9d2c4" stroke-width="2"/><circle cx="44" cy="40" r="7" fill="#ef5a5a"/><path d="M41 40l2 2 4-4" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const DESK = [
-  { id: "finder", label: "Portfolio", art: () => I.folder(), open: o => openFinder("work", o) },
-  { id: "resume", label: "Résumé – Samiksha Malge.pdf", art: () => I.pdf(), open: o => openApp("resume", null, o) },
-  ...(P.media.portrait ? [{ id: "me", label: "me.jpg", art: () => `<span class="polaroid"><img src="${esc(P.media.portrait)}" alt=""></span>`, open: o => openFinder("about", o) }] : []),
-  { id: "fullbound", label: "fullbound onboarding v3.png", thumb: "fullbound", shot: "img/fullbound/onboarding-hello.jpg", open: o => openCase("fullbound", o) },
-  { id: "clientx", label: "clientx dashboard final.png", thumb: "clientx", open: o => openCase("clientx", o) },
-  { id: "skit", label: "skit homepage.jpg", thumb: "skit", open: o => openCase("skit", o) },
-  { id: "marcadot", label: "Screenshot 2026-12-24 at 11.42 PM.png", thumb: "marcadot", open: o => openCase("marcadot", o) },
-  { id: "hello", label: "say hi.txt", art: () => txtSVG, open: o => openApp("mail", null, o) },
-  ...(dribbble ? [{ id: "sketch", label: "sketchbook", art: () => sketchSVG, open: () => window.open(dribbble.url, "_blank", "noopener") }] : []),
-  ...(P.media.introVideo ? [{ id: "intro", label: "Intro.mov", art: () => I.app("intro"), open: o => openApp("intro", null, o) }] : [])
+  { id: "finder", label: "Case studies", art: () => I.folder(), open: o => openFinder("work", o) },
+  { id: "fullbound", label: "Fullbound", thumb: "fullbound", open: o => openCase("fullbound", o) },
+  { id: "clientx", label: "ClientX", thumb: "clientx", open: o => openCase("clientx", o) },
+  { id: "resume", label: "Résumé", art: () => I.pdf(), open: o => openApp("resume", null, o) },
+  ...(P.media.portrait ? [{ id: "me", label: "About me", art: () => `<span class="polaroid"><img src="${esc(P.media.portrait)}" alt=""></span>`, open: o => openFinder("about", o) }] : []),
+  { id: "note", label: "Sticky note", art: () => `<span class="sticky">hi, you found my mac :)</span>`, open: o => openApp("notes", null, o) },
+  { id: "hello", label: "Say hello", art: () => mailSVG, open: o => openApp("mail", null, o) },
+  ...(dribbble ? [{ id: "sketch", label: "Sketchbook", art: () => sketchSVG, open: () => window.open(dribbble.url, "_blank", "noopener") }] : []),
+  ...(P.media.introVideo ? [{ id: "intro", label: "Intro", art: () => I.app("intro"), open: o => openApp("intro", null, o) }] : [])
 ];
 function renderSticky() {
   const el = $("#sticky"); if (!el) return;
@@ -1229,7 +1228,6 @@ function route() {
     if (caseById(h)) { openFinder("work"); openCase(h); }
     else if (secById(h)) openFinder(h);
     else if (h.startsWith("app-")) openApp(h.slice(4));
-    else if (!isPhone()) openFinder("work");
   } finally { routing = false; }
   const f = front(); if (f?.route) setHash(f.route());
 }
@@ -1277,7 +1275,7 @@ function fitWindows() {
   root.classList.toggle("sheet-open", isPhone() && !!front());
 }
 function start() {
-  root.style.setProperty("--wp-dim", store.get("dim", 1)); applyPrefs(); menubar(); renderDock(); renderHero(); renderDesk(); renderSticky(); tick();
+  root.style.setProperty("--wp-dim", store.get("dim", 1)); applyPrefs(); menubar(); renderDock(); renderHero(); renderDesk(); tick();
   setInterval(tick, 15000);
   if (!$(".mb-ph-time")) $(".mb-left").insertAdjacentHTML("afterbegin", `<span class="mb-ph-time"></span>`), tick();
   const wp = new Image(); wp.onload = () => $(".wallpaper").style.setProperty("--wp-ready", 1); wp.src = "img/wallpaper.jpg";
