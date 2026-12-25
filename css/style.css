@@ -37,7 +37,9 @@
   --shadow-pop:0 0 0 .5px rgba(0,0,0,.16),0 10px 34px rgba(0,0,0,.22);
   --inner:inset 0 0 0 .5px rgba(255,255,255,.55);
   --green:#28cd41;--red:#ff3b30;--yellow:#ffcc00;--orange:#ff9500;
-  --r-win:10px;
+  --r-win:16px;
+  --glass:rgba(255,255,255,.72);
+  --glass-sh:inset 0 0 0 .5px rgba(255,255,255,.95),0 0 0 .5px rgba(0,0,0,.1),0 1px 4px rgba(0,0,0,.08);
   --ease:cubic-bezier(.32,.72,0,1);
   --spring:cubic-bezier(.2,.9,.25,1.15);
 }
@@ -70,6 +72,8 @@
   --shadow-back:0 0 0 .5px rgba(0,0,0,.75),0 10px 34px rgba(0,0,0,.45);
   --shadow-pop:0 0 0 .5px rgba(0,0,0,.6),0 12px 40px rgba(0,0,0,.5);
   --inner:inset 0 0 0 .5px rgba(255,255,255,.14);
+  --glass:rgba(70,70,76,.55);
+  --glass-sh:inset 0 0 0 .5px rgba(255,255,255,.16),0 0 0 .5px rgba(0,0,0,.5),0 1px 4px rgba(0,0,0,.3);
 }
 
 /* ============ Base ============ */
@@ -853,7 +857,7 @@ svg{display:block}
 }
 
 /* Phone: an iOS-like home screen and full-screen apps */
-@media (max-width:760px){
+@media (max-width:760px) and (pointer:coarse),(max-width:480px){
   body{font-size:15px}
   .menubar{height:44px;padding:0 22px;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;color:#fff;font-weight:600;text-shadow:none}
   .mb-left>*:not(.mb-ph-time),.mb-icon,.mb-clock{display:none!important}
@@ -941,3 +945,49 @@ svg{display:block}
   .map-card{left:10px;right:10px;width:auto}
 }
 .ph-back,.ph-tabs,.mb-ph-time{display:none}
+
+/* ============ Current macOS look: floating sidebar, glass controls, larger corners ============ */
+.finder .wbody{padding:0}
+.f-side{margin:7px 0 7px 7px;border-radius:12px;border:0;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.7),0 0 0 .5px rgba(0,0,0,.08),0 2px 10px rgba(0,0,0,.06);background:var(--side)}
+:root.dark .f-side{box-shadow:inset 0 0 0 .5px rgba(255,255,255,.1),0 0 0 .5px rgba(0,0,0,.4)}
+.f-side .tl{height:44px;padding-left:13px}
+.f-side nav{padding:0 8px 10px}
+.sb{height:30px;border-radius:8px}
+.tb{border-bottom:0;height:56px;padding:0 12px 0 14px}
+.tb-title{font-size:15px}
+.navpair,.tb .seg,.tb .share,.cw-bar .tbtn{background:var(--glass);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);box-shadow:var(--glass-sh)}
+.navpair{border-radius:999px;padding:2px;gap:0}
+.navpair .tbtn{border-radius:999px;width:32px;height:30px}
+.tb .share{border-radius:999px;width:34px;height:34px}
+.tb .seg{height:34px;border-radius:999px;padding:3px}
+.tb .seg button{height:28px;min-width:38px;border-radius:999px}
+.search{height:34px;border-radius:999px;background:var(--glass);box-shadow:var(--glass-sh);padding:0 12px;width:190px}
+.f-status{border-top:.5px solid var(--sep2)}
+.cw-bar .tbtn{border-radius:999px;width:34px;height:34px;color:var(--label);opacity:1}
+.cw-bar{height:58px}
+.btn{border-radius:999px;padding:0 14px}
+.btn.lg{border-radius:999px}
+.menu{border-radius:12px;padding:6px}
+.menu button{border-radius:7px;height:24px}
+.cc{border-radius:22px}
+.cc-tile{border-radius:16px}
+.notif{border-radius:22px}
+.sp-box{border-radius:28px}
+.sp-field{height:58px;padding:0 22px}
+.dock-inner{border-radius:24px;padding:6px;height:68px;box-shadow:0 0 0 .5px rgba(0,0,0,.18),inset 0 .5px 0 rgba(255,255,255,.7),inset 0 0 0 .5px var(--dock-b),0 12px 40px rgba(0,0,0,.2)}
+.dk{margin:0}
+.dk .appicon{filter:none}
+.widget{border-radius:24px}
+.titlebar{background:var(--win);border-bottom:.5px solid var(--sep2)}
+.icon-item .th,.card,.stat,.job,.sk,.tool,.lk,.facts{border-radius:14px}
+/* Narrow windows on a computer stay a Mac */
+@media (max-width:900px) and (min-width:481px) and (not (pointer:coarse)){
+  .desk-icons{display:none}
+  .f-side{width:170px}
+  .tb .search span,.tb .search kbd{display:none}
+  .tb .search{width:34px;padding:0;justify-content:center}
+  .dk{--s:46px}
+  .dock-inner{height:58px}
+  .ov-hero{grid-template-columns:1fr}
+  .feat,.stats{grid-template-columns:1fr 1fr}
+}

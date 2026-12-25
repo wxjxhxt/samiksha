@@ -4,44 +4,59 @@
   const C = (x, y, r, f) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
   const P = (d, f, t = "") => `<path d="${d}" fill="${f}" ${t}/>`;
 
-  /* [top colour, bottom colour, artwork] */
-  const ART = {
-    portfolio: ["#ffffff", "#d6e2f0",
-      R(13, 11, 38, 30, 5, "#ff8a65", 'transform="rotate(-9 32 30)"') + R(13, 14, 38, 30, 5, "#ffc94d", 'transform="rotate(4 32 30)"') +
-      P("M8 26q0-4 4-4h14l5 5h21q4 0 4 4v18q0 4-4 4H12q-4 0-4-4z", "#2f7ff0") + P("M8 31h48v2H8z", "#ffffff33") + R(14, 44, 18, 4, 2, "#fff")],
-    links: ["#7c8cff", "#2d1f97",
-      C(29, 29, 20, "#93e6f2") + P("M15 19q9-7 17-2t-3 11-4 12q-9-2-10-21zM38 31q8-4 10 2-3 10-10 13-4-8 0-15z", "#2fae7a") +
-      '<circle cx="39" cy="39" r="11" fill="#ffffff55" stroke="#fff" stroke-width="4"/>' + R(45, 47, 16, 6, 3, "#fff", 'transform="rotate(45 47 49)"')],
-    mail: ["#ff9f7a", "#e23d63",
-      R(9, 17, 46, 32, 6, "#fff6ee") + P("M10 47l18-17h8l18 17z", "#f6dccd") + P("M9 20q0-3 4-3h38q4 0 4 3L32 39z", "#fff") + C(32, 37, 7, "#b3263f") + P("M29 37l2 2 4-4-1-1-3 3-1-1z", "#fff")],
-    messages: ["#c88dff", "#6a35d9",
-      P("M9 17q0-7 8-7h20q8 0 8 7v10q0 7-8 7H24l-10 8 2-9q-7-1-7-7z", "#eadaff") + P("M22 32q0-7 8-7h17q8 0 8 7v8q0 6-6 7l2 8-10-8H30q-8 0-8-7z", "#fff") + C(31, 36, 2.5, "#7c46e0") + C(39, 36, 2.5, "#7c46e0") + C(47, 36, 2.5, "#7c46e0")],
-    intro: ["#4b4d57", "#141519",
-      C(32, 32, 23, "#d9dce3") + C(32, 32, 19, "#22242c") + C(32, 32, 14, "#3c2b56") + P("M27 23l15 9-15 9z", "#ff6b5e") + C(50, 13, 3.5, "#ff453a")],
-    archive: ["#62e2d2", "#0f7f93",
-      R(12, 13, 34, 38, 3, "#d8f3ef", 'transform="rotate(-11 29 32)"') + R(18, 12, 36, 41, 3, "#fff", 'transform="rotate(6 36 32)"') + R(22, 16, 29, 27, 2, "#ffb38a", 'transform="rotate(6 36 32)"') + C(42, 24, 5, "#fff3b0") + P("M20 41l11-13 7 8 5-5 7 14z", "#2d6a73")],
-    notes: ["#fff3c4", "#f1c94c",
-      R(13, 9, 38, 46, 5, "#fffdf4") + R(13, 9, 38, 10, 5, "#f5b821") + R(13, 15, 38, 4, 0, "#f5b821") + [26, 33, 40, 47].map(y => R(19, y, y == 47 ? 14 : 26, 2.5, 1.25, "#d7cfb6")).join("")],
-    maps: ["#c6ecff", "#4d9fd6",
-      P("M7 18l16-6v36L7 54z", "#f4ecd2") + P("M23 12l18 6v36l-18-6z", "#a9d98b") + P("M41 18l16-6v36l-16 6z", "#f4ecd2") +
-      '<path d="M13 45q10-20 20-8t18-13" fill="none" stroke="#e8793a" stroke-width="3" stroke-dasharray="4 3"/>' + P("M42 40s-10-10-10-18a10 10 0 0120 0c0 8-10 18-10 18z", "#e5383b") + C(42, 22, 4, "#fff")],
-    settings: ["#b5bac3", "#454b54",
-      [[18, 38], [32, 22], [46, 33]].map(([x, y]) => R(x - 2.5, 11, 5, 42, 2.5, "#2b2f36") + C(x, y, 8, "#f4f5f7") + C(x, y, 3, "#ff8a3d")).join("")],
-    resume: ["#ffffff", "#e9edf3",
-      P("M16 8h22l10 10v38H16z", "#fff", 'stroke="#d3d9e2" stroke-width="1.5"') + P("M38 8v10h10z", "#dfe4ec") + R(11, 30, 30, 14, 3, "#e5383b") +
-      '<text x="26" y="40.5" text-anchor="middle" font-family="-apple-system,Inter,Arial" font-weight="800" font-size="9" fill="#fff">PDF</text>' + R(21, 49, 20, 2.5, 1.25, "#d3d9e2")],
-    trash: ["#f6f7f9", "#c7ccd4",
-      P("M17 21h30l-4 33q0 3-4 3H25q-4 0-4-3z", "#9aa3b0") + R(14, 15, 36, 7, 3.5, "#6f7887") + R(26, 9, 12, 7, 3, "#6f7887") + R(25, 27, 3, 23, 1.5, "#eef0f4") + R(36, 27, 3, 23, 1.5, "#eef0f4")]
+  /* macOS-style app icons, drawn from scratch.
+     Each sits on a 64x64 canvas like a Mac icon: a continuous-corner tile inset with a soft shadow,
+     a top-lit gradient, and one simple glyph with its own shadow. */
+  const TILE = "M32 5.5c9.6 0 15.3.4 18.6 3.7S54.5 18.2 54.5 27.8v8.4c0 9.6-.6 15.3-3.9 18.6s-9 3.7-18.6 3.7-15.3-.4-18.6-3.7S9.5 45.8 9.5 36.2v-8.4c0-9.6.6-15.3 3.9-18.6S22.4 5.5 32 5.5z";
+  const G = (id, a, b, x2 = 0, y2 = 1) => `<linearGradient id="${id}" x1="0" y1="0" x2="${x2}" y2="${y2}"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+  const ICON = {
+    portfolio: { bg: ["#ffffff", "#dfe3ea"], g: (i) => `${G(i + "f", "#5fb8ff", "#1673f0")}${G(i + "t", "#8fd0ff", "#3d97f7")}
+      <path d="M17 24.5q0-3 3-3h8.2q1.4 0 2.3 1l1.8 2H44q3 0 3 3v1H17z" fill="url(#${i}t)"/>
+      <path d="M17 28q0-2.5 2.5-2.5h25q2.5 0 2.5 2.5v14.5q0 3-3 3H20q-3 0-3-3z" fill="url(#${i}f)"/>
+      <path d="M17 28q0-2.5 2.5-2.5h25q2.5 0 2.5 2.5v1H17z" fill="#fff" opacity=".28"/>
+      <text x="32" y="41.2" text-anchor="middle" font-family="-apple-system,'SF Pro Display',Inter,Arial" font-weight="700" font-size="9.5" letter-spacing="-.4" fill="#fff">SM</text>` },
+    messages: { bg: ["#c28bff", "#6b2fe6"], g: () => `<path d="M32 17c-9.4 0-17 6-17 13.5 0 4.3 2.5 8.1 6.4 10.6-.3 2.4-1.5 4.6-3.4 6.2 3.4.1 6.6-1.1 8.9-3.2 1.6.4 3.3.6 5.1.6 9.4 0 17-6 17-13.5S41.4 17 32 17z" fill="#fff"/><circle cx="25" cy="30.5" r="2.1" fill="#7a3ff0"/><circle cx="32" cy="30.5" r="2.1" fill="#7a3ff0"/><circle cx="39" cy="30.5" r="2.1" fill="#7a3ff0"/>` },
+    mail: { bg: ["#ff9a76", "#ef3e5c"], g: () => `<rect x="15.5" y="20" width="33" height="24" rx="4" fill="#fff"/><path d="M17 22.5l15 11.5 15-11.5" fill="none" stroke="#f0546a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>` },
+    archive: { bg: ["#4fe0cf", "#0a8fa6"], g: () => `<rect x="17" y="19" width="26" height="21" rx="3.5" fill="#fff" opacity=".55" transform="rotate(-8 30 29)"/><rect x="21" y="22" width="27" height="22" rx="3.5" fill="#fff"/><circle cx="41.5" cy="28.5" r="2.8" fill="#ffc23d"/><path d="M24 41l7.5-8.5 5 5.5 3.5-3.5 6 6.5z" fill="#0c95ab"/>` },
+    notes: { bg: ["#ffcf5c", "#ff9500"], g: () => `<rect x="19" y="15.5" width="26" height="33" rx="4" fill="#fff"/>${[24, 29.5, 35, 40.5].map((y, k) => `<rect x="23.5" y="${y}" width="${k === 3 ? 10 : 17}" height="2.4" rx="1.2" fill="#ffb21f"/>`).join("")}` },
+    maps: { bg: ["#7be495", "#2fa8d9"], g: () => `<path d="M16 22l10-4 12 4 10-4v24l-10 4-12-4-10 4z" fill="#fff"/><path d="M26 18v24M38 22v24" stroke="#d7eef6" stroke-width="1.2"/><path d="M37.5 39s-6-6.2-6-10.8a6 6 0 0112 0c0 4.6-6 10.8-6 10.8z" fill="#ff3b30"/><circle cx="37.5" cy="28.3" r="2.3" fill="#fff"/>` },
+    intro: { bg: ["#56565c", "#1c1c1e"], g: () => `<circle cx="32" cy="32" r="14" fill="none" stroke="#fff" stroke-width="2.8"/><path d="M28.5 25.5l10 6.5-10 6.5z" fill="#fff"/>` },
+    links: { bg: ["#6aa8ff", "#2d4fd6"], g: () => `<circle cx="32" cy="32" r="14" fill="none" stroke="#fff" stroke-width="2.4"/><ellipse cx="32" cy="32" rx="6" ry="14" fill="none" stroke="#fff" stroke-width="2"/><path d="M18.5 27.5h27M18.5 36.5h27" stroke="#fff" stroke-width="2"/>` },
+    settings: { bg: ["#a7adb7", "#5b616b"], g: () => [[23, 38], [32, 26], [41, 34]].map(([x, y]) => `<rect x="${x - 1.4}" y="17" width="2.8" height="30" rx="1.4" fill="#fff" opacity=".55"/><circle cx="${x}" cy="${y}" r="4.6" fill="#fff"/>`).join("") }
   };
 
   let n = 0;
   function app(key) {
-    const [a, b, s] = ART[key] || ART.portfolio, id = "ig" + key + (n++);
-    return `<svg class="appicon" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="${id}" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient><clipPath id="${id}c"><rect width="64" height="64" rx="14.5"/></clipPath></defs><g clip-path="url(#${id}c)"><rect width="64" height="64" fill="url(#${id})"/>${s}<path d="M0 0h64v22Q32 34 0 22z" fill="#ffffff1c"/></g><rect x=".5" y=".5" width="63" height="63" rx="14" fill="none" stroke="#0000001a"/></svg>`;
+    if (key === "resume") return docIcon();
+    if (key === "trash") return trashIcon();
+    const d = ICON[key] || ICON.portfolio, i = "ai" + key + (n++);
+    return `<svg class="appicon" viewBox="0 0 64 64" aria-hidden="true"><defs>${G(i + "bg", d.bg[0], d.bg[1])}
+      <filter id="${i}sh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="1.2" stdDeviation="1.3" flood-opacity=".32"/></filter>
+      <filter id="${i}gl" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy=".8" stdDeviation=".9" flood-opacity=".22"/></filter>
+      <linearGradient id="${i}hi" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".38"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+      <path d="${TILE}" fill="url(#${i}bg)" filter="url(#${i}sh)"/>
+      <path d="${TILE}" fill="url(#${i}hi)"/>
+      <g filter="url(#${i}gl)">${d.g(i)}</g>
+      <path d="${TILE}" fill="none" stroke="#000" stroke-opacity=".1" stroke-width=".5"/></svg>`;
+  }
+  function docIcon() {
+    const i = "ad" + (n++);
+    return `<svg class="appicon" viewBox="0 0 64 64" aria-hidden="true"><defs><filter id="${i}" x="-30%" y="-20%" width="160%" height="150%"><feDropShadow dx="0" dy="1.2" stdDeviation="1.4" flood-opacity=".3"/></filter></defs>
+      <g filter="url(#${i})"><path d="M17 6h21l11 11v39q0 2-2 2H17q-2 0-2-2V8q0-2 2-2z" fill="#fff"/><path d="M38 6v9q0 2 2 2h9z" fill="#e3e6ec"/></g>
+      <rect x="20" y="33" width="24" height="11" rx="2.5" fill="#ff3b30"/><text x="32" y="41.3" text-anchor="middle" font-family="-apple-system,'SF Pro Text',Inter,Arial" font-weight="800" font-size="7.6" fill="#fff">PDF</text>
+      ${[22, 26].map(y => `<rect x="20" y="${y}" width="${y === 22 ? 14 : 22}" height="2" rx="1" fill="#d5d9e0"/>`).join("")}<rect x="20" y="48" width="18" height="2" rx="1" fill="#d5d9e0"/></svg>`;
+  }
+  function trashIcon() {
+    const i = "at" + (n++);
+    return `<svg class="appicon" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="${i}g" x2="1"><stop stop-color="#d9dde3"/><stop offset=".5" stop-color="#f7f8fa"/><stop offset="1" stop-color="#cfd3da"/></linearGradient><filter id="${i}s" x="-30%" y="-20%" width="160%" height="150%"><feDropShadow dx="0" dy="1.2" stdDeviation="1.3" flood-opacity=".3"/></filter></defs>
+      <g filter="url(#${i}s)"><path d="M16 14h32l-3.2 40.5q-.3 3.5-3.8 3.5H23q-3.5 0-3.8-3.5z" fill="url(#${i}g)"/></g>
+      <ellipse cx="32" cy="14" rx="16" ry="3.2" fill="#eef0f3" stroke="#b9bec7" stroke-width=".8"/><ellipse cx="32" cy="14.4" rx="13.5" ry="2.2" fill="#9ea4ae" opacity=".5"/>
+      ${[22, 27, 32, 37, 42].map(x => `<path d="M${x} 19.5l${(x - 32) * .06} 33" stroke="#aab0ba" stroke-width="1.3" stroke-linecap="round"/>`).join("")}</svg>`;
   }
 
   function folder(tone = "#3a9bf5") {
-    return `<svg class="foldericon" viewBox="0 0 64 52" aria-hidden="true"><path d="M2 8q0-6 6-6h15l6 6h27q6 0 6 6v4H2z" fill="${tone}" opacity=".78"/><path d="M2 16q0-4 4-4h52q4 0 4 4v30q0 4-4 4H6q-4 0-4-4z" fill="${tone}"/><path d="M2 16q0-4 4-4h52q4 0 4 4v3H2z" fill="#ffffff40"/></svg>`;
+    const i = "fd" + (n++);
+    return `<svg class="foldericon" viewBox="0 0 64 52" aria-hidden="true"><defs><linearGradient id="${i}b" x2="0" y2="1"><stop stop-color="#5aa9ef"/><stop offset="1" stop-color="#3a86d8"/></linearGradient><linearGradient id="${i}f" x2="0" y2="1"><stop stop-color="#8ccdfd"/><stop offset="1" stop-color="#4ea6f2"/></linearGradient></defs><path d="M3 9q0-5 5-5h14.5q2 0 3.3 1.4L29 9h27q5 0 5 5v28H3z" fill="url(#${i}b)"/><path d="M2 17q0-4 4-4h52q4 0 4 4v27q0 5-5 5H7q-5 0-5-5z" fill="url(#${i}f)"/><path d="M2.6 15.4Q3.5 13 6 13h52q2.5 0 3.4 2.4" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1"/><path d="M20 31h24" stroke="#3b8fdc" stroke-opacity=".35" stroke-width="2" stroke-linecap="round"/></svg>`;
   }
 
   function pdf() {

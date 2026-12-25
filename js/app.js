@@ -4,7 +4,7 @@
 const P = window.PORTFOLIO, I = window.ICONS, root = document.documentElement;
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-const isPhone = () => matchMedia("(max-width:760px)").matches;
+const isPhone = () => matchMedia("(max-width:760px) and (pointer:coarse),(max-width:480px)").matches;
 const reduced = () => root.classList.contains("reduce") || matchMedia("(prefers-reduced-motion:reduce)").matches;
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || "");
 const CMD = isMac ? "⌘" : "Ctrl ";
@@ -336,7 +336,7 @@ function openWin(id, def, origin) {
   const a = area();
   const ww = Math.min(def.w || 760, a.w - 40), hh = Math.min(def.h || 560, a.h - 20);
   const off = (cascade++ % 6) * 24;
-  const x = def.x != null ? def.x(a, ww) : Math.max(12, (a.w - ww) / 2 + (id === "finder" ? 30 : off));
+  const x = def.x != null ? def.x(a, ww) : Math.max(12, Math.min(a.w - ww - 12, (a.w - ww) / 2 + (id === "finder" ? 30 : off)));
   const y = def.y != null ? def.y(a, hh) : Math.max(8, Math.min(a.h - hh, (a.h - hh) / 2 - 4 + (id === "finder" ? 0 : off)));
   Object.assign(el.style, { left: x + "px", top: y + "px", width: ww + "px", height: hh + "px" });
   winLayer.append(el);
@@ -459,7 +459,7 @@ function magnify(e) {
   dockEl.classList.remove("idle");
   $$(".dk", dockInner).forEach(d => {
     const r = d.getBoundingClientRect(), c = r.left + r.width / 2, dist = Math.abs(e.clientX - c);
-    const s = 56 + 34 * Math.max(0, Math.cos(Math.min(dist / 150, 1) * Math.PI / 2)) ** 1.6;
+    const base = innerWidth <= 900 ? 46 : 56, s = base + 34 * Math.max(0, Math.cos(Math.min(dist / 150, 1) * Math.PI / 2)) ** 1.6;
     d.style.setProperty("--s", s.toFixed(1) + "px");
   });
 }
