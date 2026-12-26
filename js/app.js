@@ -316,7 +316,7 @@ function tick() {
 const menu = $("#menu"), cc = $("#cc");
 let openMenuBtn = null;
 const MENUS = {
-  system: () => [["About This Portfolio", "app:notes"], "-", ["Settings…", "app:settings", CMD + ","], "-", ["Restart…", "restart"]],
+  system: () => [["About This Portfolio", "app:notes"], ["Turn On the TV", "tv"], "-", ["Settings…", "app:settings", CMD + ","], "-", ["Restart…", "restart"]],
   app: () => [["About Samiksha", "go:about"], "-", ["Settings…", "app:settings", CMD + ","], "-", ["Hide Others", "win:hideothers", "", !front()], ["Show All", "win:all", "", !wins.size]],
   file: () => [["New Finder Window", "app:finder"], ["New Message", "app:mail"], "-", ["Open Résumé", "app:resume"], ...(P.media.introVideo ? [["Watch Intro", "app:intro"]] : []), "-", ["Close Window", "win:close", "", !front()]],
   edit: () => [["Copy Email Address", "copy:email"], ["Copy Link to This View", "copy:link"], "-", ["Find…", "spot", CMD + "K"]],
@@ -517,6 +517,7 @@ function run(act) {
     case "widgets": setPref("widgets", !prefs.widgets); break;
     case "copy": v === "email" ? copy(P.person.email, "Email address copied") : copy(location.href, "Link copied"); break;
     case "spot": openSpot(); break;
+    case "tv": tvPower(true); break;
     case "snd": if (v === "pick") { Sound.pick(+w); if (!Sound.playing) Sound.toggle(); } else Sound.toggle(); toast(Sound.playing ? "Playing " + TRACKS[Sound.idx].t : "Sounds paused"); break;
     case "restart": sessionStorage.removeItem("sm-booted"); location.hash = ""; location.reload(); break;
     case "win":
@@ -1261,6 +1262,83 @@ document.addEventListener("keydown", e => {
   if (inWork && e.key === "Enter" && !e.target.closest("button,a")) { e.preventDefault(); openCase(finder.sel); }
 });
 
+/* ============ Retro TV: the opening screen. Each channel is a case study. ============ */
+const tvEl = $("#tv");
+const TV = { ch: 0, chans: [], t: 0 };
+const pad3 = n => String(n).padStart(3, "0");
+function tvChannels() {
+  const p = P.person;
+  return [
+    { k: "Portfolio:", l1: p.first, l2: "Malge", cap: `${p.role}. I design products around how people think, work and interact. ${p.availability}.`, go: () => tvPower(false) },
+    ...P.cases.map((c, i) => ({ k: `Case study ${pad2(i + 1)}:`, l1: c.name, l2: c.kind.split(" · ").pop(), bg: c.hero?.img, cap: c.tagline, go: () => { tvPower(false); setTimeout(() => openCase(c.id), 700); } })),
+    { k: "Say hello:", l1: "Let’s", l2: "talk", cap: `${p.email}. Email or LinkedIn work best.`, go: () => { tvPower(false); setTimeout(() => openApp("mail"), 700); } }
+  ];
+}
+function tvRender() {
+  const c = TV.chans[TV.ch];
+  $(".tv-osd", tvEl).textContent = "CH " + pad3(TV.ch + 1);
+  $(".tv-show", tvEl).innerHTML = `${c.bg ? `<img class="tv-bg" src="${esc(c.bg)}" alt="">` : ""}<div class="tv-txt"><p class="tv-k">${esc(c.k)}</p><p class="tv-l1">${esc(c.l1)}</p><p class="tv-l2${c.l2.length > 10 ? " long" : ""}">${esc(c.l2)}</p></div>`;
+  $(".tv-cap", tvEl).textContent = c.cap;
+  $(".tv-screen", tvEl).setAttribute("aria-label", `Channel ${TV.ch + 1}: ${c.l1} ${c.l2}. Open`);
+}
+function tvTune(d) {
+  TV.ch = (TV.ch + d + TV.chans.length) % TV.chans.length;
+  const s = $(".tv-screen", tvEl);
+  s.classList.remove("static"); void s.offsetWidth; s.classList.add("static");
+  clearTimeout(TV.t); TV.t = setTimeout(() => { tvRender(); }, reduced() ? 0 : 160);
+}
+function tvPower(on) {
+  if (on) {
+    TV.chans = tvChannels(); tvRender();
+    tvEl.hidden = false; tvEl.classList.remove("off", "gone"); root.classList.add("tv-on");
+    sessionStorage.removeItem("sm-tv-off");
+    return;
+  }
+  sessionStorage.setItem("sm-tv-off", 1);
+  tvEl.classList.add("off");
+  setTimeout(() => { tvEl.classList.add("gone"); root.classList.remove("tv-on"); }, reduced() ? 0 : 520);
+  setTimeout(() => { tvEl.hidden = true; }, reduced() ? 0 : 950);
+}
+function tvBuild() {
+  tvEl.innerHTML = `
+    <div class="tv-top"><svg class="tv-logo" viewBox="0 0 140 192" aria-hidden="true"><defs>
+      <mask id="tv-ink" maskUnits="userSpaceOnUse" x="0" y="0" width="140" height="192"><image href="img/logo-s.png" width="140" height="192"/></mask></defs>
+      <rect width="140" height="192" fill="currentColor" mask="url(#tv-ink)"/></svg></div>
+    <div class="tv-set">
+      <div class="tv-bezel"><button class="tv-screen" type="button"><span class="tv-show"></span><span class="tv-osd" aria-live="polite"></span><span class="tv-noise" aria-hidden="true"></span><span class="tv-lines" aria-hidden="true"></span><span class="tv-glare" aria-hidden="true"></span></button></div>
+      <div class="tv-panel">
+        <span class="tv-fuse"><small>FUSE</small><i aria-hidden="true"></i></span>
+        <span class="tv-strip">
+          <span class="tv-brand" aria-hidden="true">S·M</span>
+          <span class="tv-grp"><small>MENU</small><button data-tv="menu" aria-label="Enter the Mac"></button></span>
+          <span class="tv-grp two"><small>− VOL +</small><button data-tv="vol-" aria-label="Volume down"></button><button data-tv="vol+" aria-label="Volume up, nature sounds"></button></span>
+          <span class="tv-grp two"><small>− CH +</small><button data-tv="ch-" aria-label="Previous channel"></button><button data-tv="ch+" aria-label="Next channel"></button></span>
+          <span class="tv-led" aria-hidden="true"></span>
+          <span class="tv-grp"><small>POWER</small><button class="wide" data-tv="power" aria-label="Power: switch off and enter the Mac"></button></span>
+        </span>
+      </div>
+    </div>
+    <p class="tv-cap"></p>
+    <p class="tv-foot"><button data-tv="power">Power on the Mac →</button><span>${isPhone() ? "Swipe the screen to change channel" : "← → to change channel"}</span></p>`;
+  $(".tv-screen", tvEl).onclick = () => TV.chans[TV.ch].go();
+  $$("[data-tv]", tvEl).forEach(b => b.onclick = () => {
+    const k = b.dataset.tv;
+    if (k === "ch+") tvTune(1); else if (k === "ch-") tvTune(-1);
+    else if (k === "vol+") { const v = Math.min(1, store.get("vol", .7) + .15); Sound.vol(v); if (!Sound.playing) Sound.toggle(); toast("Volume " + Math.round(v * 100)); }
+    else if (k === "vol-") { const v = Math.max(0, store.get("vol", .7) - .15); Sound.vol(v); toast("Volume " + Math.round(v * 100)); }
+    else tvPower(false);
+  });
+  document.addEventListener("keydown", e => {
+    if (tvEl.hidden || tvEl.classList.contains("off")) return;
+    if (["ArrowRight", "ArrowUp"].includes(e.key)) { e.preventDefault(); e.stopImmediatePropagation(); tvTune(1); }
+    else if (["ArrowLeft", "ArrowDown"].includes(e.key)) { e.preventDefault(); e.stopImmediatePropagation(); tvTune(-1); }
+    else if (e.key === "Escape") { e.stopImmediatePropagation(); tvPower(false); }
+  }, true);
+  let sx = null;
+  tvEl.addEventListener("touchstart", e => { sx = e.touches[0].clientX; }, { passive: true });
+  tvEl.addEventListener("touchend", e => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 50) tvTune(dx < 0 ? 1 : -1); sx = null; });
+}
+
 /* ============ Start ============ */
 function fitWindows() {
   const a = area();
@@ -1280,6 +1358,8 @@ function start() {
   const wp = new Image(); wp.onload = () => $(".wallpaper").style.setProperty("--wp-ready", 1); wp.src = "img/wallpaper-meadow.jpg";
   addEventListener("resize", fitWindows);
   $("#boot")?.remove();
+  tvBuild();
+  if (!location.hash && !sessionStorage.getItem("sm-tv-off")) tvPower(true);
   route();
 }
 start();
