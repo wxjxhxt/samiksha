@@ -20,6 +20,27 @@ const caseVars = c => `--a:${c.colors.a};--b:${c.colors.b};--ac:${c.colors.accen
 const pad2 = n => String(n).padStart(2, "0");
 const timeIn = tz => { try { return new Date().toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", timeZone: tz }); } catch { return ""; } };
 
+/* 1-bit icons for the classic look: drawn on a 32px grid with 1px lines */
+const C1 = body => `<svg class="c1" viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">${body}</svg>`;
+const CL = {
+  folder: C1(`<path d="M2.5 8.5h10l2 3h15v16h-27z" fill="#fff" stroke="#000"/><path d="M2.5 12.5h27" stroke="#000"/>`),
+  doc: C1(`<path d="M7.5 3.5h12l6 6v19h-18z" fill="#fff" stroke="#000"/><path d="M19.5 3.5v6h6" fill="none" stroke="#000"/><path d="M10 13.5h12M10 16.5h12M10 19.5h12M10 22.5h8" stroke="#000"/>`),
+  note: C1(`<path d="M5.5 5.5h21v15l-6 6h-15z" fill="#fff" stroke="#000"/><path d="M20.5 26.5v-6h6" fill="none" stroke="#000"/><path d="M8 10.5h15M8 13.5h15M8 16.5h10" stroke="#000"/>`),
+  mail: C1(`<rect x="3.5" y="8.5" width="25" height="16" fill="#fff" stroke="#000"/><path d="M3.5 8.5l12.5 9 12.5-9" fill="none" stroke="#000"/>`),
+  sketch: C1(`<rect x="8.5" y="4.5" width="18" height="24" fill="#fff" stroke="#000"/>${[7, 11, 15, 19, 23].map(y => `<rect x="6.5" y="${y + .5}" width="4" height="1" fill="#000"/>`).join("")}<path d="M12 21c2-6 4-8 6-7s-1 4 2 4 3-3 4-3" fill="none" stroke="#000"/>`),
+  trash: C1(`<path d="M8.5 10.5h15l-1.5 18h-12z" fill="#fff" stroke="#000"/><path d="M6.5 10.5h19M13.5 7.5h5v3" fill="none" stroke="#000"/><path d="M13.5 13.5v12M16.5 13.5v12M19.5 13.5v12" stroke="#000"/>`),
+  notes: C1(`<rect x="6.5" y="4.5" width="19" height="24" fill="#fff" stroke="#000"/><path d="M6.5 8.5h19" stroke="#000"/><path d="M9 12.5h14M9 15.5h14M9 18.5h14M9 21.5h9" stroke="#000"/>`),
+  settings: C1(`<rect x="4.5" y="4.5" width="23" height="23" fill="#fff" stroke="#000"/><path d="M10.5 8v16M16.5 8v16M22.5 8v16" stroke="#000"/><rect x="8.5" y="11.5" width="4" height="3" fill="#000"/><rect x="14.5" y="18.5" width="4" height="3" fill="#000"/><rect x="20.5" y="9.5" width="4" height="3" fill="#000"/>`),
+  intro: C1(`<rect x="3.5" y="7.5" width="25" height="18" fill="#fff" stroke="#000"/><path d="M13.5 12.5v8l6-4z" fill="#000"/>`)
+};
+const classicOn = () => root.classList.contains("classic") || root.classList.contains("crt");
+const CL_DESK = { finder: CL.folder, resume: CL.doc, note: CL.note, hello: CL.mail, sketch: CL.sketch, intro: CL.intro };
+const CL_APP = { portfolio: CL.folder, mail: CL.mail, notes: CL.notes, settings: CL.settings, resume: CL.doc, trash: CL.trash, intro: CL.intro };
+{ const appIcon = I.app, folderIcon = I.folder, pdfIcon = I.pdf;
+  I.app = k => classicOn() && CL_APP[k] ? CL_APP[k] : appIcon(k);
+  I.folder = () => classicOn() ? CL.folder : folderIcon();
+  I.pdf = () => classicOn() ? CL.doc : pdfIcon(); }
+
 /* ---------- Toast ---------- */
 let toastT;
 function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2400); }
@@ -562,7 +583,7 @@ function openWin(id, def, origin) {
   el.setAttribute("role", "dialog"); el.setAttribute("aria-label", def.title); el.tabIndex = -1;
   if (id === "finder") el.id = "main-window";
   el.innerHTML = (def.chrome === "plain" ? `<div class="titlebar${def.tall ? " tall" : ""}">${tlHTML}${phBack}<div class="ttl">${esc(def.title)}</div></div>` : "") +
-    `<div class="wbody"></div><div class="grip" aria-hidden="true"></div><div class="edge-r" aria-hidden="true"></div><div class="edge-b" aria-hidden="true"></div>`;
+    `<div class="ctb" data-drag>${tlHTML}<span class="ctb-t">${esc(def.title)}</span></div><div class="wbody"></div><div class="grip" aria-hidden="true"></div><div class="edge-r" aria-hidden="true"></div><div class="edge-b" aria-hidden="true"></div>`;
   const a = area();
   const ww = Math.min(def.w || 760, a.w - 40), hh = Math.min(def.h || 560, a.h - 20);
   const off = (cascade++ % 6) * 24;
@@ -599,9 +620,11 @@ function wireChrome(w) {
   $$("[data-close]", el).forEach(b => b.onclick = () => closeWin(w));
   el.addEventListener("pointerdown", () => { if (front() !== w) focusWin(w); }, true);
   $$("[data-drag]", el).forEach(h => {
+    if (h.dataset.wired) return; h.dataset.wired = 1;
     h.addEventListener("pointerdown", e => startDrag(e, w));
     h.addEventListener("dblclick", e => { if (!e.target.closest("button,input,a,.seg")) zoom(w); });
   });
+  if (el.dataset.wired) return; el.dataset.wired = 1;
   $(".grip", el).addEventListener("pointerdown", e => startResize(e, w, "rb"));
   $(".edge-r", el).addEventListener("pointerdown", e => startResize(e, w, "r"));
   $(".edge-b", el).addEventListener("pointerdown", e => startResize(e, w, "b"));
@@ -754,7 +777,7 @@ function renderDesk() {
   const el = $("#desk-icons");
   el.innerHTML = DESK.map(d => {
     const c = d.thumb && caseById(d.thumb);
-    return `<button class="dicon" data-desk="${d.id}" aria-label="Open ${esc(d.label)}"><span class="art${c ? " thumbart" : ""}">${c ? (d.shot ? `<img src="${esc(d.shot)}" alt="" loading="lazy">` : coverImg(c)) : d.art()}</span><b>${esc(d.label)}</b></button>`;
+    return `<button class="dicon" data-desk="${d.id}" aria-label="Open ${esc(d.label)}"><span class="art${c ? " thumbart" : ""}${classicOn() && CL_DESK[d.id] ? " c1art" : ""}">${c ? (d.shot ? `<img src="${esc(d.shot)}" alt="" loading="lazy">` : coverImg(c)) : classicOn() && CL_DESK[d.id] ? CL_DESK[d.id] : d.art()}</span><b>${esc(d.label)}</b></button>`;
   }).join("");
   $$(".dicon", el).forEach(b => {
     const d = DESK.find(x => x.id === b.dataset.desk);
@@ -993,6 +1016,7 @@ function swapCase(w, nextId) {
   const ex = wins.get("case-" + nextId); if (ex) { if (ex.min) restore(ex); return focusWin(ex, true); }
   wins.delete(w.id); w.id = "case-" + nextId; wins.set(w.id, w);
   const c = caseById(nextId); w.title = c.name; w.el.setAttribute("aria-label", c.name);
+  const ct = $(".ctb-t", w.el); if (ct) ct.textContent = c.name;
   w.route = () => w.c; w.c = nextId;
   renderCase($(".wbody", w.el), w); wireChrome(w);
   $$("img[data-light]", w.el).forEach(setThemeSrc);
@@ -1290,14 +1314,22 @@ function tvTune(d) {
 function tvPower(on) {
   if (on) {
     TV.chans = tvChannels(); tvRender();
-    tvEl.hidden = false; tvEl.classList.remove("off", "gone"); root.classList.add("tv-on");
+    tvEl.hidden = false; tvEl.classList.remove("off", "gone", "zoom"); root.classList.add("tv-on");
     sessionStorage.removeItem("sm-tv-off");
     return;
   }
   sessionStorage.setItem("sm-tv-off", 1);
-  tvEl.classList.add("off");
-  setTimeout(() => { tvEl.classList.add("gone"); root.classList.remove("tv-on"); }, reduced() ? 0 : 520);
-  setTimeout(() => { tvEl.hidden = true; }, reduced() ? 0 : 950);
+  if (reduced()) { tvEl.classList.add("gone"); root.classList.remove("tv-on"); tvEl.hidden = true; return; }
+  /* zoom into the screen so the portfolio fills it */
+  const r = $(".tv-screen", tvEl).getBoundingClientRect();
+  const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  const k = Math.max(innerWidth / r.width, innerHeight / r.height) * 1.06;
+  tvEl.style.setProperty("--zox", cx + "px"); tvEl.style.setProperty("--zoy", cy + "px");
+  tvEl.style.setProperty("--zx", (innerWidth / 2 - cx) + "px"); tvEl.style.setProperty("--zy", (innerHeight / 2 - cy) + "px");
+  tvEl.style.setProperty("--zk", k);
+  tvEl.classList.add("zoom");
+  setTimeout(() => { tvEl.classList.add("gone"); root.classList.remove("tv-on"); }, 900);
+  setTimeout(() => { tvEl.hidden = true; tvEl.classList.remove("zoom"); }, 1350);
 }
 function tvBuild() {
   tvEl.innerHTML = `
@@ -1310,16 +1342,16 @@ function tvBuild() {
         <span class="tv-fuse"><small>FUSE</small><i aria-hidden="true"></i></span>
         <span class="tv-strip">
           <span class="tv-brand" aria-hidden="true">S·M</span>
-          <span class="tv-grp"><small>MENU</small><button data-tv="menu" aria-label="Enter the Mac"></button></span>
+          <span class="tv-grp"><small>MENU</small><button data-tv="menu" aria-label="Enter the portfolio"></button></span>
           <span class="tv-grp two"><small>− VOL +</small><button data-tv="vol-" aria-label="Volume down"></button><button data-tv="vol+" aria-label="Volume up, nature sounds"></button></span>
           <span class="tv-grp two"><small>− CH +</small><button data-tv="ch-" aria-label="Previous channel"></button><button data-tv="ch+" aria-label="Next channel"></button></span>
           <span class="tv-led" aria-hidden="true"></span>
-          <span class="tv-grp"><small>POWER</small><button class="wide" data-tv="power" aria-label="Power: switch off and enter the Mac"></button></span>
+          <span class="tv-grp"><small>POWER</small><button class="wide" data-tv="power" aria-label="Power: turn it on and enter the portfolio"></button></span>
         </span>
       </div>
     </div>
     <p class="tv-cap"></p>
-    <p class="tv-foot"><button data-tv="power">Power on the Mac →</button><span>${isPhone() ? "Swipe the screen to change channel" : "← → to change channel"}</span></p>`;
+    <p class="tv-foot"><button data-tv="power">Turn it on →</button><span>${isPhone() ? "Swipe the screen to change channel" : "← → to change channel"}</span></p>`;
   $(".tv-screen", tvEl).onclick = () => TV.chans[TV.ch].go();
   $$("[data-tv]", tvEl).forEach(b => b.onclick = () => {
     const k = b.dataset.tv;
