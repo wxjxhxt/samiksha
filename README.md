@@ -1,6 +1,6 @@
 # Samiksha Malge, Product Designer
 
-A portfolio site built as a quiet macOS-style desktop. A Finder window holds the work (icon, list and gallery views, back and forward), and every project opens in its own window as a plain document with large screens, told in the order that suits that project. The desktop has a menu bar, a magnifying dock, Spotlight, Quick Look and light or dark mode. On phones it opens straight into the work, with full-screen documents.
+A portfolio site built as an old TV, Samiksha·TV. Visitors switch it on and flip through channels: 01 Hello, 02 a TV guide, one channel per case study, then About and Contact. Teletext-style pages, a live clock, static between channels and a news ticker on the home channel. On phones the TV fills the screen and a swipe changes channel.
 
 Plain HTML, CSS and JavaScript. No build step and no dependencies, so it runs anywhere that serves static files.
 
@@ -16,7 +16,7 @@ Then visit http://localhost:8000.
 
 ## Edit the content
 
-Everything a visitor reads is in `js/content.js`: bio, links, experience, education, skills, tools and the nine case studies. Change the text there; you don't need to touch `app.js`.
+Everything a visitor reads is in `js/content.js`: bio, links, experience, education, skills, tools and the nine case studies. Change the text there; you don't need to touch `tv.js`.
 
 While `showDraftNotes` is `true`, yellow "Draft" notes and empty placeholder slots are visible. Set it to `false` once every case study has been checked against the real project.
 
@@ -59,23 +59,18 @@ The wallpaper is `img/wallpaper-meadow.jpg` (`img/wallpaper-meadow-tiny.jpg` is 
 
 ## Features
 
-- Windows open from where you click, focus, drag, resize from the edges, minimise into the dock (and come back), zoom and close. Traffic lights, shadows and title bars follow macOS sizes.
-- Finder with a sidebar, tags for each project, back and forward, icon, list and gallery views, a path bar and an item count.
-- Case studies as documents: title, role and client, then the story in an order set per project in `ORDER` in `app.js`, with screens that open full size.
-- Quick Look with Space, keyboard selection with the arrow keys and Enter, search with Ctrl K or ⌘K.
-- Menu bar menus work with the mouse and the keyboard. Right-click the desktop for a context menu.
-- Settings and the Control Centre switch light, dark or automatic appearance, the accent colour and reduced motion. Choices stay in the visitor's browser.
-- Each section, case study and app has its own address, such as `#fullbound`, `#about` or `#contact`.
-- Respects reduced motion, has visible focus states, labelled controls and a skip link.
+- Power on and off, channel buttons and a turning knob on the set, and number, arrow and G keys on a keyboard.
+- A TV guide that previews each programme, and every case study as its own channel with its story, screens that open full size and links to the next channel.
+- Each channel has its own address, such as `#fullbound`, `#guide`, `#about` or `#contact`, which turns the TV straight on.
+- Respects reduced motion, has visible focus states and labelled controls.
 
 ## Files
 
 ```
-index.html        page shell
-css/style.css     all styles, light and dark
+index.html        page shell and the TV set
+css/tv.css        all styles
 js/content.js     all text and media paths
-js/icons.js       app, folder and line icons (original drawings)
-js/app.js         desktop, windows, dock, menus, Finder, case studies, apps and search
-img/              wallpaper and case study images, one folder per case
-media/            portrait, intro video and resume PDF (add your own)
+js/tv.js          channels, guide, case studies, power and tuning
+img/              case study images, one folder per case
+media/            portrait and resume PDF
 ```
