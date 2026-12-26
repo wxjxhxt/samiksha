@@ -48,10 +48,7 @@ window.PORTFOLIO = {
   experience: [
     { role: "Product Designer", org: "Continum", when: "Oct 2025 to now",
       detail: "Full-time since October 2025. Contract from 2023 to mid-2025.",
-      points: ["9 projects: 5 for clients, 4 internal. Contributed to 6 shipped.", "More than 50 screens and pages.", "Worked with founders, clients and developers from requirements to delivery."] },
-    { role: "UI/UX Designer", org: "ProfitEdge", when: "Aug to Dec 2023",
-      detail: "Trading platform, now SharkFunded.",
-      points: ["Organised financial data into structured layouts, with wireframes, screen variations, components and interface states."] }
+      points: ["9 projects: 5 for clients, 4 internal. Contributed to 6 shipped.", "More than 50 screens and pages.", "Worked with founders, clients and developers from requirements to delivery."] }
   ],
   education: { degree: "B.E. Computer Science and Engineering", school: "Sri Krishna Institute of Technology, Bengaluru", when: "2021 to 2025", grade: "CGPA 9.01/10" },
 
@@ -369,31 +366,6 @@ window.PORTFOLIO = {
         { file: "numbers", title: "In numbers", text: "Key figures in four calm tiles." },
         { file: "township", title: "The township", text: "A full-width film of the flagship project." }
       ],
-      draft: true
-    },
-    {
-      id: "profitedge", name: "ProfitEdge", year: "2023",
-      kind: "Product UX · Trading", tag: "Trading · Product UX",
-      tagline: "Financial information that’s easy to read and move through.",
-      summary: "Interfaces for a trading platform, now SharkFunded.",
-      role: "UI/UX Designer", client: "ProfitEdge (now SharkFunded)", platform: "Trading platform", duration: "Aug to Dec 2023",
-      services: ["Wireframes", "Screen variations", "Components", "Interface states"],
-      myRole: "I organised financial information into structured layouts, made wireframes and screen variations, and designed components and interface states.",
-      scope: ["Wireframes", "Screen variations", "Components", "Interface states"],
-      colors: { a: "#071f17", b: "#1d6b4c", accent: "#5fd39a" },
-      wire: "table",
-      overview: "I organised financial information into structured layouts, made wireframes and screen variations, and designed components and interface states.",
-      challenge: "Financial screens carry many values at once, and people compare them quickly.",
-      approach: [
-        { t: "Group and rank", d: "Related figures together, the most used first." },
-        { t: "Not colour alone", d: "Gains and losses carry signs and labels too." },
-        { t: "Comparable numbers", d: "Right aligned, equal width digits, consistent units." },
-        { t: "Every state", d: "Default, hover, disabled, loading and error." }
-      ],
-      flow: ["Sign in", "View account", "Read performance", "Inspect detail", "Take action"],
-      screens: [],
-      ui: "Structured tables, summary cards, consistent spacing and reusable components.",
-      states: "New account, delayed data, rejected action and very large values.",
       draft: true
     }
   ],

@@ -977,8 +977,7 @@ const ORDER = {
   sailtech: ["lede", "overview", "role", "challenge", "hero", "approach", "screens", "outcome"],
   stagejoy: ["lede", "overview", "role", "hero", "screens:0:1", "challenge", "approach", "screens:1", "outcome"],
   marcadot: ["lede", "overview", "role", "hero", "approach", "screens", "outcome"],
-  ukgroups: ["lede", "overview", "role", "hero", "challenge", "approach", "screens"],
-  profitedge: ["lede", "role", "challenge", "approach", "wire", "details"]
+  ukgroups: ["lede", "overview", "role", "hero", "challenge", "approach", "screens"]
 };
 function openCase(id, origin) {
   const c = caseById(id); if (!c) return;
@@ -1278,7 +1277,7 @@ function start() {
   root.style.setProperty("--wp-dim", store.get("dim", 1)); applyPrefs(); menubar(); renderDock(); renderHero(); renderDesk(); tick();
   setInterval(tick, 15000);
   if (!$(".mb-ph-time")) $(".mb-left").insertAdjacentHTML("afterbegin", `<span class="mb-ph-time"></span>`), tick();
-  const wp = new Image(); wp.onload = () => $(".wallpaper").style.setProperty("--wp-ready", 1); wp.src = "img/wallpaper.jpg";
+  const wp = new Image(); wp.onload = () => $(".wallpaper").style.setProperty("--wp-ready", 1); wp.src = "img/wallpaper-meadow.jpg";
   addEventListener("resize", fitWindows);
   $("#boot")?.remove();
   route();

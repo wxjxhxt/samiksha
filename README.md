@@ -44,11 +44,10 @@ Each case study loads its images from `img/<case id>/`. The hero image is set in
 | SKIT, Continum, Sail, StageJoy | The live sites |
 | Marcadot | The Marcadot work page on continum.in, since the site isn't live |
 | UK Groups | The site preview, with no builder branding |
-| ProfitEdge | An illustrative wireframe until real screens are added |
 
 Fullbound's welcome and onboarding screens were captured from the app running locally in dark mode with sample names (`img/fullbound/onboarding-*.jpg`). They are listed in the case's `onboarding.shots`.
 
-The wallpaper is `img/wallpaper.jpg` (`img/wallpaper-tiny.jpg` is a small blurred copy that shows while it loads).
+The wallpaper is `img/wallpaper-meadow.jpg` (`img/wallpaper-meadow-tiny.jpg` is a small blurred copy that shows while it loads).
 
 ## Deploy
 

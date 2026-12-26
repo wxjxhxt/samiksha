@@ -616,7 +616,7 @@ svg{display:block}
 .group small{display:block;color:var(--label2);font-size:11.5px}
 .appear{display:flex;gap:14px}
 .appear button{display:grid;justify-items:center;gap:6px;font-size:12px}
-.appear .pv{width:68px;height:44px;border-radius:7px;overflow:hidden;box-shadow:0 0 0 .5px rgba(0,0,0,.2);background:url(../img/wallpaper-tiny.jpg) center/cover;position:relative}
+.appear .pv{width:68px;height:44px;border-radius:7px;overflow:hidden;box-shadow:0 0 0 .5px rgba(0,0,0,.2);background:url(../img/wallpaper-meadow-tiny.jpg) center/cover;position:relative}
 .appear .pv::after{content:"";position:absolute;left:8px;top:8px;right:8px;bottom:0;border-radius:4px 4px 0 0;background:var(--pvc)}
 .appear .pv.auto::after{background:linear-gradient(90deg,#fff 50%,#2a2a2e 50%)}
 .appear button[aria-pressed="true"] .pv{box-shadow:0 0 0 3px var(--accent)}
@@ -1219,3 +1219,11 @@ svg{display:block}
   .home .dicon .sticky{width:58px;height:58px;font-size:8.5px;padding:6px}
 }
 @media (max-width:760px) and (pointer:coarse),(max-width:480px){.home .dicon b{-webkit-line-clamp:2;font-size:11.5px}}
+
+/* Wallpaper: painted meadow with sheep and houses at sunset */
+body{background:#d8dbe2}
+.wallpaper{background:#cfd3db url(../img/wallpaper-meadow-tiny.jpg) center 62%/cover}
+.wallpaper::after{background:url(../img/wallpaper-meadow.jpg) center 62%/cover}
+/* Labels stay readable on the pale sky of the meadow wallpaper */
+.home .dicon b{color:#fff;background:rgba(20,24,30,.34);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding:1px 7px;border-radius:5px;text-shadow:0 1px 1px rgba(0,0,0,.35)}
+.home .dicon.sel b{background:var(--accent)}
