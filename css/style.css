@@ -1884,3 +1884,62 @@ body{background:#d8dbe2}
 .tv-logo{color:#DD88C1!important;filter:drop-shadow(2px 2px 0 #1e3318)}
 :root.crt .tv .tv-txt *,:root.crt .tv .tv-osd *{text-shadow:inherit!important}
 @media (max-width:760px) and (pointer:coarse),(max-width:480px){:root.crt .home .dicon b,:root.crt .dicon b{font-size:10.5px!important;padding:1px 7px!important;line-height:1.25!important}}
+
+/* ============ Fixes: flat TV, one display font, cleaner picture, no leftovers ============ */
+:root.crt{--font:"Inter",system-ui,sans-serif;--font-d:"Fredoka","Inter",system-ui,sans-serif;--mono:"Inter",system-ui,sans-serif}
+/* 1. TV opening keeps the real set */
+.tv-cap{font:500 clamp(13px,1.3vw,16px)/1.4 "Inter",sans-serif!important;text-transform:none!important;letter-spacing:0!important;text-align:center!important}
+.tv-foot button{font:600 18px/1 "Fredoka",Inter,sans-serif!important}
+.tv-foot small,.tv-hint{color:#3f6b2c!important}
+.tv .tv-txt,:root.crt .tv .tv-txt{font-family:"Fredoka",Inter,sans-serif!important;font-weight:600!important;letter-spacing:-.02em!important;text-shadow:.5cqw .5cqw 0 #1e3318!important}
+.tv .tv-osd{font-family:"VT323",monospace!important}
+/* 2. One display font for headings, Inter for text, pixel only for tiny labels */
+:root.crt .mb-logo,:root.crt .mb-nav button,:root.crt .mb-cta{font:600 15px/1 "Fredoka",Inter,sans-serif!important;letter-spacing:.01em!important;text-transform:none!important}
+:root.crt .menu button{text-transform:none;font:500 15px "Inter",sans-serif}
+:root.crt .ctb-t{font:600 16px/1 "Fredoka",Inter,sans-serif!important;letter-spacing:.02em!important;text-transform:none!important}
+:root.crt .tb-title{font:600 22px "Fredoka",Inter,sans-serif!important;text-transform:none!important;letter-spacing:0!important}
+:root.crt .fs-day b{font:600 18px "Fredoka",Inter,sans-serif!important;text-transform:none!important}
+:root.crt .fs-new,:root.crt .btn{font:600 15px "Fredoka",Inter,sans-serif!important;letter-spacing:.01em!important;text-transform:none!important}
+:root.crt .sb{font:500 14.5px "Inter",sans-serif!important;text-transform:none!important}
+:root.crt .mc-cap b,:root.crt .lv-name b{font:600 16px "Fredoka",Inter,sans-serif!important;text-transform:none!important}
+:root.crt .mc.txt h4{font:600 21px/1.12 "Fredoka",Inter,sans-serif!important;text-transform:none!important;letter-spacing:-.01em!important}
+:root.crt .doc h1{font:600 clamp(42px,5vw,66px)/1 "Fredoka",Inter,sans-serif!important;text-transform:none!important;letter-spacing:-.02em!important}
+:root.crt .doc h2,:root.crt .doc h3,:root.crt .doc h4{font-family:"Fredoka",Inter,sans-serif!important;font-weight:600!important;text-transform:none!important;letter-spacing:0!important}
+:root.crt .doc p,:root.crt .doc li,:root.crt .doc dd,:root.crt .doc td,:root.crt .doc .lede{font-family:"Inter",sans-serif!important}
+:root.crt .hero-open{font:600 14px "Fredoka",Inter,sans-serif!important;letter-spacing:.02em!important;text-transform:none!important}
+:root.crt .home .dicon b,:root.crt .dicon b{font:600 13px/1.2 "Fredoka",Inter,sans-serif!important;text-transform:none!important}
+:root.crt .dk .tip,:root.crt .pill2 b,:root.crt .slide b,:root.crt .np b,:root.crt .toast,:root.crt .mbpill{font:600 14px "Fredoka",Inter,sans-serif!important;text-transform:none!important;letter-spacing:0!important}
+:root.crt .home .hero::before{font:600 15px/28px "Fredoka",Inter,sans-serif!important;letter-spacing:.04em!important}
+:root.crt .mb-logo::before{font-family:"VT323",monospace}
+/* 3. Cleaner picture: dot grid and a soft edge only */
+:root.crt body::before{display:none!important}
+:root.crt .crt-grain{display:none!important}
+:root.crt body::after{box-shadow:0 0 0 60px #16180f,inset 0 0 60px rgba(30,51,24,.12)!important;background:none!important}
+:root.crt body{background:radial-gradient(#7aa955 1.3px,transparent 1.5px) 0 0/24px 24px,#89BC62 fixed!important}
+/* 4. No leftovers: the desktop steps back while a window is open */
+:root.crt #desktop .home{transition:opacity .25s ease}
+:root.crt #desktop:has(#windows .win) .home{opacity:0;pointer-events:none}
+:root.crt .mb-logo,:root.crt .mb-nav button,:root.crt .mb-cta{text-transform:capitalize!important}
+
+/* ============ Feels like a TV: frame, scanlines, glow, channel OSD and static ============ */
+:root.crt{--frame:18px}
+:root.crt body::before{display:block!important;content:"";position:fixed;inset:0;z-index:8402;pointer-events:none;border:var(--frame) solid #1b1c1f;background:none!important;mix-blend-mode:normal!important}
+:root.crt body::after{content:"";position:fixed;inset:var(--frame);z-index:8401;pointer-events:none;border-radius:34px/40px;box-shadow:0 0 0 40px #1b1c1f,inset 0 0 0 2px rgba(0,0,0,.55),inset 0 0 90px rgba(20,34,12,.38),inset 0 0 18px rgba(0,0,0,.25)!important;background:radial-gradient(ellipse 60% 45% at 22% 14%,rgba(255,255,255,.16),transparent 60%)!important;animation:crtFlick 7s infinite}
+@keyframes crtFlick{0%,95%,100%{opacity:1}96%{opacity:.86}97%{opacity:1}98%{opacity:.92}}
+:root.crt .crt-grain{display:block!important;position:fixed;inset:var(--frame);z-index:8400;pointer-events:none;opacity:1!important;background:repeating-linear-gradient(180deg,rgba(255,255,255,.05) 0 1px,rgba(20,34,12,.09) 1px 3px)!important;mix-blend-mode:multiply}
+:root.crt body{background:radial-gradient(#7aa955 1.3px,transparent 1.5px) 0 0/24px 24px,radial-gradient(ellipse 75% 70% at 50% 45%,#a3cf7f 0%,#89BC62 55%,#729f4f 100%) fixed!important}
+:root.crt .menubar{top:var(--frame)!important;left:var(--frame)!important;right:var(--frame)!important;padding:0 34px!important}
+:root.crt .dock{bottom:calc(var(--frame) + 10px)!important}
+:root.crt .tvosd{position:fixed;top:calc(var(--frame) + var(--mbh) + 18px);right:calc(var(--frame) + 34px);z-index:8450;pointer-events:none;font:40px/1 "VT323",monospace;letter-spacing:.06em;color:#F7F8EF;text-shadow:3px 3px 0 #1e3318,0 0 12px rgba(247,248,239,.6)!important;opacity:0;white-space:pre}
+:root.crt .tvosd b{color:#DD88C1;font-weight:400}
+:root.crt .tvosd.on{animation:osdShow 2.4s steps(1,end) forwards}
+@keyframes osdShow{0%{opacity:1}88%{opacity:1}100%{opacity:0}}
+:root.crt .tvstatic{position:fixed;inset:var(--frame);z-index:8445;pointer-events:none;opacity:0;border-radius:34px/40px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-size:220px 220px}
+:root.crt .tvstatic.on{animation:staticBurst .38s ease-out,staticMove .1s steps(3) infinite}
+@keyframes staticBurst{0%{opacity:.85}100%{opacity:0}}
+@keyframes staticMove{0%{background-position:0 0}33%{background-position:-60px 40px}66%{background-position:50px -30px}100%{background-position:0 0}}
+:root:not(.crt) .tvosd,:root:not(.crt) .tvstatic{display:none}
+@media (max-width:760px) and (pointer:coarse),(max-width:480px){:root.crt{--frame:8px}:root.crt body::after,:root.crt .tvstatic{border-radius:20px}:root.crt .menubar{padding:0 18px!important}:root.crt .tvosd{font-size:30px;top:calc(var(--frame) + 60px);right:calc(var(--frame) + 18px)}}
+@media (prefers-reduced-motion:reduce){:root.crt .tvstatic.on,:root.crt body::after{animation:none}}
+:root.crt .crt-grain{inset:var(--frame)!important;border-radius:34px/40px;width:auto!important;height:auto!important}
+@media (max-width:600px){:root.crt{--frame:7px!important}:root.crt body::after,:root.crt .tvstatic,:root.crt .crt-grain{border-radius:22px!important}:root.crt .dock{bottom:calc(var(--frame) + 14px)!important}:root.crt .home{padding-top:6px}}

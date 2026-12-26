@@ -1396,3 +1396,24 @@ function start() {
 }
 start();
 }
+
+/* TV channel display and static burst when something opens */
+(function () {
+  const osd = document.createElement("div"); osd.className = "tvosd"; osd.setAttribute("aria-hidden", "true");
+  const st = document.createElement("div"); st.className = "tvstatic"; st.setAttribute("aria-hidden", "true");
+  document.body.append(st, osd);
+  const chans = new Map([["HOME", 1]]); let last = "";
+  const show = (label) => {
+    label = (label || "").trim().toUpperCase(); if (!label || label === last) return; last = label;
+    if (!chans.has(label)) chans.set(label, chans.size + 1);
+    osd.innerHTML = `<b>CH ${String(chans.get(label)).padStart(2, "0")}</b>  ${label.replace(/[<&]/g, "")}`;
+    for (const el of [osd, st]) { el.classList.remove("on"); void el.offsetWidth; el.classList.add("on"); }
+  };
+  const wins = document.getElementById("windows");
+  if (wins) new MutationObserver(() => {
+    const front = wins.querySelector(".win.front .ctb-t") || [...wins.querySelectorAll(".ctb-t")].pop();
+    if (front) show(front.textContent); else show("HOME");
+  }).observe(wins, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["class"] });
+  const tv = document.getElementById("tv");
+  if (tv) new MutationObserver(() => { if (tv.hidden || tv.classList.contains("gone")) { last = ""; setTimeout(() => show(wins && wins.querySelector(".ctb-t") ? wins.querySelector(".win.front .ctb-t, .ctb-t").textContent : "HOME"), 60); } }).observe(tv, { attributes: true, attributeFilter: ["hidden", "class"] });
+})();
