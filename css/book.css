@@ -263,3 +263,21 @@ html:not(.opened) .spine{background:none}
 .sf figcaption .tagx{margin:0 1.2cqw 0 0;vertical-align:.2cqw}
 .sf figcaption span{display:block;margin-top:.3cqw}
 .n2 .sf figcaption b{font-size:3cqw}
+
+/* her photo on the cover */
+.cover-photo{position:absolute;left:10%;right:10%;top:27%;bottom:9%;border-radius:10px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.9),0 18px 40px -22px rgba(28,36,52,.45)}
+.cover-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block;background:#efdcef}
+/* cover art variants: full-bleed, title over the art */
+.cover.art .cover-photo{inset:0;border-radius:inherit;box-shadow:none}
+.cover.art .cover-photo::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.55);pointer-events:none}
+.cover.art .cover-label{z-index:2}
+.cover.art-meadow .cover-photo{background:linear-gradient(180deg,#4d7bb8 0%,#5f8dca 40%,#4e7cba 100%)}
+.cover.art-meadow .cover-photo img{position:absolute;left:0;right:0;bottom:0;width:100%;height:auto;object-fit:initial;-webkit-mask-image:linear-gradient(transparent 0,#000 16%);mask-image:linear-gradient(transparent 0,#000 16%)}
+.cover.art-meadow .cover-photo::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 30% at 20% 24%,rgba(255,255,255,.55),transparent 70%),radial-gradient(50% 24% at 85% 40%,rgba(255,240,245,.45),transparent 70%);filter:blur(10px)}
+.cover.art-meadow .cover-label b{display:none}
+.cover.art-meadow .cover-label{top:6%}
+.cover.art-meadow .cover-label small{margin:0;font-size:13px;color:rgba(255,251,240,.92);letter-spacing:.02em}
+.cover.art-dream .cover-label{top:auto;bottom:12%;left:9%;right:9%}
+.cover.art-dream .cover-label b{font-size:calc(var(--pw) * .13);color:#fffaf0;text-shadow:0 2px 24px rgba(60,90,140,.35)}
+.cover.art-dream .cover-label b::before{content:"hey, I’m";display:block;font-family:Caveat,cursive;font-weight:500;font-size:.5em;letter-spacing:0;margin-bottom:.05em}
+.cover.art-dream .cover-label small{margin-top:.4em;font-family:Caveat,cursive;font-size:calc(var(--pw) * .06);color:#fffaf0;text-shadow:0 2px 16px rgba(60,90,140,.35)}

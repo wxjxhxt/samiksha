@@ -257,6 +257,13 @@
   /* start */
   $("#cover-name").textContent = me.name;
   $("#cover-sub").textContent = `Selected work, ${span}`;
+  { // cover art: "meadow" (her own artwork) or "dream" (soft blurred blooms)
+    const art = new URLSearchParams(location.search).get("cover") || "dream";
+    $("#cover").classList.add("art", "art-" + art);
+    $("#cover-photo").src = art === "dream" ? "img/cover-dream.svg" : "img/cover-meadow.jpg";
+    $("#cover-photo").alt = art === "dream" ? "" : "Hey, I’m Samiksha, a product designer!";
+    if (art === "dream") { $("#cover-name").textContent = me.first; $("#cover-sub").textContent = "a product designer!"; }
+  }
   const h = location.hash.slice(1), byId = sections.find(s => s.id === h);
   const startAt = byId ? byId.start : /^p\d+$/.test(h) ? +h.slice(1) : h === "about" ? aboutAt : h === "contact" ? contactAt : h === "work" ? contentsAt : null;
   paint();
