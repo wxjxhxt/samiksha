@@ -47,7 +47,7 @@ window.PORTFOLIO = {
 
   experience: [
     { role: "Product Designer", org: "Continum", when: "Oct 2025 to now",
-      detail: "Full-time since October 2025. Contract from 2023 to mid-2025.",
+      detail: "Full-time Product Designer since October 2025, after working with the studio from 2023.",
       points: ["9 projects: 5 for clients, 4 internal. Contributed to 6 shipped.", "More than 50 screens and pages.", "Worked with founders, clients and developers from requirements to delivery."] }
   ],
   education: { degree: "B.E. Computer Science and Engineering", school: "Sri Krishna Institute of Technology, Bengaluru", when: "2021 to 2025", grade: "CGPA 9.01/10" },
@@ -70,9 +70,12 @@ window.PORTFOLIO = {
     Case studies. Each opens in its own window. Fields left out are not shown.
     Images live in img/<id>/. `dark: 1` on a screen means a <file>-dark.jpg twin exists.
   */
+  // research.methods is a DRAFT field: add how you learned each project's user needs (interviews, usability tests, analytics, reviews). Empty fields stay hidden.
   cases: [
     {
-      id: "fullbound", name: "Fullbound", year: "2026", live: "https://gofullbound.com",
+      id: "fullbound",
+      research: { users: "Agency owners and sales teams running leads, pipeline, follow-up and reporting.", methods: "" },
+      name: "Fullbound", year: "2026", live: "https://gofullbound.com",
       kind: "Product design · SaaS", tag: "Customer acquisition · Product UX",
       tagline: "One place to win, run and grow an agency’s clients.",
       summary: "A CRM and growth platform for agencies and sales teams: leads, pipeline, follow-up, content, proposals, invoices and reports in one product, plus the website that explains it.",
@@ -153,7 +156,9 @@ window.PORTFOLIO = {
       draft: true
     },
     {
-      id: "clientx", name: "ClientX",
+      id: "clientx",
+      research: { users: "Sales and growth teams, and the website visitors they want to turn into meetings.", methods: "" },
+      name: "ClientX",
       kind: "Product design · B2B SaaS", tag: "B2B SaaS · Lead qualification and sales workflows",
       tagline: "Talk to people already interested in your product.",
       summary: "An inbound conversion engine: an embeddable AI chat widget qualifies website visitors and books meetings, and a dashboard holds the people, pipeline, conversations and results.",
@@ -195,7 +200,9 @@ window.PORTFOLIO = {
       draft: true
     },
     {
-      id: "skit", name: "SKIT", year: "2025", live: "https://skit.org.in",
+      id: "skit",
+      research: { users: "Prospective students, parents, current students and staff.", methods: "" },
+      name: "SKIT", year: "2025", live: "https://skit.org.in",
       kind: "Website design · Education", tag: "Education · Website UX",
       tagline: "A redesign that makes institutional information easier to find.",
       summary: "The website for Sri Krishna Institute of Technology, Bengaluru: admissions, departments, placements, events and news, designed and built in Framer with a CMS the institute updates itself.",
@@ -231,7 +238,9 @@ window.PORTFOLIO = {
       draft: true
     },
     {
-      id: "continum", name: "Continum", year: "2026", live: "https://continum.in",
+      id: "continum",
+      research: { users: "", methods: "" },
+      name: "Continum", year: "2026", live: "https://continum.in",
       kind: "Web design · Studio", tag: "Brand-led website · Responsive",
       tagline: "A digital home for a studio with three ways to work.",
       summary: "The website for Continum, a martech company working across growth, digital products and customer acquisition: its services, selected work, its own tool ClientX and the tools it builds with.",
@@ -259,7 +268,9 @@ window.PORTFOLIO = {
       draft: true
     },
     {
-      id: "sailtech", name: "Sail", year: "2026", live: "https://sailtech.ai",
+      id: "sailtech",
+      research: { users: "Independent hoteliers and restaurant owners.", methods: "" },
+      name: "Sail", year: "2026", live: "https://sailtech.ai",
       kind: "Website design · AI SaaS", tag: "Hospitality AI · SaaS website",
       tagline: "Turning a complex AI offering into a clear, approachable story.",
       summary: "The website for Sail (Sailtech AI), a New York company that grows direct bookings for independent hotels and local visibility for restaurants.",
@@ -287,7 +298,9 @@ window.PORTFOLIO = {
       draft: true
     },
     {
-      id: "stagejoy", name: "StageJoy", year: "2026", live: "https://stagejoy.com",
+      id: "stagejoy",
+      research: { users: "Real estate agents and home sellers.", methods: "" },
+      name: "StageJoy", year: "2026", live: "https://stagejoy.com",
       kind: "Website design · Real estate", tag: "Website design · Premium visual direction",
       tagline: "A website designed to let the spaces do the talking.",
       summary: "A multi-page website for StageJoy, a San Diego home staging company, presenting its services, packages and recent work.",
@@ -315,7 +328,9 @@ window.PORTFOLIO = {
       draft: true
     },
     {
-      id: "marcadot", name: "Marcadot", year: "2025",
+      id: "marcadot",
+      research: { users: "", methods: "" },
+      name: "Marcadot", year: "2025",
       kind: "Website design · Marketing agency", tag: "Brand website · Visual direction",
       tagline: "A bold, expressive site for a youth and experiential marketing agency.",
       summary: "A brand website for Marcadot, a youth and experiential marketing agency in Canada. The site isn’t live yet.",
@@ -342,7 +357,9 @@ window.PORTFOLIO = {
       draft: true
     },
     {
-      id: "ukgroups", name: "UK Groups",
+      id: "ukgroups",
+      research: { users: "Home buyers and investors in Hubballi and Dharwad.", methods: "" },
+      name: "UK Groups",
       kind: "Website design · Real estate", tag: "Real estate · Website design",
       tagline: "Build your legacy in the heart of Hubballi-Dharwad.",
       summary: "The website for UK Groups, a real estate developer in Hubballi and Dharwad: residential plots, gated farmlands and an integrated township.",
