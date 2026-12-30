@@ -51,7 +51,7 @@
     add(c.id, `<div class="pg">${H}<div class="cols"><section><h3>The brief</h3><p>${esc(c.overview)}</p></section>${c.challenge ? `<section><h3>The challenge</h3><p>${esc(c.challenge)}</p></section>` : ""}</div></div>`);
     if (k < imgs.length) full(next());
     add(c.id, `<div class="pg">${H}<section><h3>My role</h3><p>${esc(c.myRole)}</p></section>
-      ${c.approach?.length ? `<section><h3>The idea</h3><ol class="steps">${c.approach.slice(0, 4).map(a => `<li><b>${esc(a.t)}</b> ${esc(a.d)}</li>`).join("")}</ol></section>` : ""}</div>`);
+      ${c.approach?.length ? `<section><h3>The idea</h3><ol class="steps">${c.approach.slice(0, 4).map(a => `<li><span><b>${esc(a.t)}</b>${esc(a.d)}</span></li>`).join("")}</ol></section>` : ""}</div>`);
     if (c.onboarding) {
       const o = c.onboarding;
       add(c.id, `<div class="pg">${H}<section><h3>${esc(o.title)}</h3><p>${esc(o.intro)}</p></section><ol class="mini">${o.steps.map(([l, t]) => `<li><b>${esc(l)}</b><span>${esc(t)}</span></li>`).join("")}</ol></div>`);
