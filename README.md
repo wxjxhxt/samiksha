@@ -1,6 +1,6 @@
 # Samiksha Malge, Product Designer
 
-A portfolio site built as an old TV, Samiksha·TV. Visitors switch it on and flip through channels: 01 Hello, 02 a TV guide, one channel per case study, then About and Contact. Teletext-style pages, a live clock, static between channels and a news ticker on the home channel. On phones the TV fills the screen and a swipe changes channel.
+A portfolio built as a frosted ring binder. Visitors open the cover, then turn pages or pick a project's tab: an intro and contents spread, several pages per case study with one screen per page, then About and Contact. A soft 3D guide character stands beside the binder, drawn live with WebGL, and its speech bubble changes with the page.
 
 Plain HTML, CSS and JavaScript. No build step and no dependencies, so it runs anywhere that serves static files.
 
@@ -16,7 +16,7 @@ Then visit http://localhost:8000.
 
 ## Edit the content
 
-Everything a visitor reads is in `js/content.js`: bio, links, experience, education, skills, tools and the nine case studies. Change the text there; you don't need to touch `tv.js`.
+Everything a visitor reads is in `js/content.js`: bio, links, experience, education, skills, tools and the nine case studies. Change the text there; you don't need to touch `book.js`.
 
 While `showDraftNotes` is `true`, yellow "Draft" notes and empty placeholder slots are visible. Set it to `false` once every case study has been checked against the real project.
 
@@ -59,18 +59,19 @@ The wallpaper is `img/wallpaper-meadow.jpg` (`img/wallpaper-meadow-tiny.jpg` is 
 
 ## Features
 
-- Power on and off, channel buttons and a turning knob on the set, and number, arrow and G keys on a keyboard.
-- A TV guide that previews each programme, and every case study as its own channel with its story, screens that open full size and links to the next channel.
-- Each channel has its own address, such as `#fullbound`, `#guide`, `#about` or `#contact`, which turns the TV straight on.
-- Respects reduced motion, has visible focus states and labelled controls.
+- A cover that opens, two-page spreads with page turns over the rings, and tabs for each project that move to the other side as you pass them.
+- Arrow keys, the pill at the bottom, clicks on a page, swipes on phones. Phones show one page at a time.
+- Every screen opens full size. Each page has its own address, such as `#fullbound`, `#about`, `#contact` or `#p12`.
+- The guide character follows the cursor and blinks, and respects reduced motion.
 
 ## Files
 
 ```
-index.html        page shell and the TV set
-css/tv.css        all styles
+index.html        page shell, binder and cover
+css/book.css      all styles
 js/content.js     all text and media paths
-js/tv.js          channels, guide, case studies, power and tuning
+js/book.js        pages, tabs, page turns and the guide's lines
+js/character.js   the WebGL guide character
 img/              case study images, one folder per case
 media/            portrait and resume PDF
 ```

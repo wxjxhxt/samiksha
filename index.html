@@ -4,69 +4,47 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Samiksha Malge · Product Designer</title>
-<meta name="description" content="Samiksha Malge, Product Designer in Bengaluru. Flip through her work on Samiksha·TV.">
-<meta name="theme-color" content="#EBEFE0">
+<meta name="description" content="Samiksha Malge, Product Designer in Bengaluru. Selected work: SaaS products, web apps and websites.">
+<meta name="theme-color" content="#f1e4f1">
 <meta property="og:title" content="Samiksha Malge · Product Designer">
-<meta property="og:description" content="Flip through her work on Samiksha·TV.">
+<meta property="og:description" content="Selected work: SaaS products, web apps and websites.">
 <meta property="og:image" content="media/portrait.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400..700&family=Inter:opsz,wght@14..32,400..700&family=VT323&display=swap">
-<link rel="stylesheet" href="css/tv.css?v=1798305988">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=Caveat:wght@500..700&display=swap">
+<link rel="stylesheet" href="css/book.css?v=1798640979">
 </head>
 <body>
-<div class="room">
-  <header class="room-top">
-    <a class="sig" href="#home" data-go="home" aria-label="Samiksha Malge, home">
-      <svg class="logo" viewBox="0 0 140 192" aria-hidden="true"><defs><mask id="sm-ink" maskUnits="userSpaceOnUse" x="0" y="0" width="140" height="192"><image href="img/logo-s.png" width="140" height="192"/></mask></defs><rect width="140" height="192" fill="currentColor" mask="url(#sm-ink)"/></svg>
-      <span><b>Samiksha Malge</b><small>Product Designer · Bengaluru</small></span>
-    </a>
-    <p class="avail"><i></i>Open to global opportunities</p>
-  </header>
+<div class="stage" id="stage" aria-hidden="true"></div>
+<header class="top">
+  <a class="name" href="#" data-go="home">Samiksha Malge</a>
+  <nav><a href="#work" data-go="work">Work</a><a href="#about" data-go="about">About</a><a href="#contact" data-go="contact">Contact</a><a href="media/Samiksha-Malge-Resume.pdf" target="_blank" rel="noopener">Résumé</a></nav>
+</header>
 
-  <main class="stage">
-    <div class="tv">
-      <div class="cab">
-        <div class="bezel">
-          <div class="screen off" id="screen">
-            <div class="tt-head" aria-hidden="true"><b id="tt-page">P101</b><span>SAMIKSHA·TV</span><time id="tt-clock"></time></div>
-            <div class="picture" id="picture" tabindex="-1" role="region" aria-label="TV screen" aria-live="polite"></div>
-            <div class="ticker" id="ticker" aria-hidden="true"></div>
-            <nav class="fastext" aria-label="Quick channels">
-              <button data-act="guide"><i class="k-green"></i>Guide</button>
-              <button data-act="about"><i class="k-pink"></i>About</button>
-              <button data-act="contact"><i class="k-cream"></i>Contact</button>
-              <button data-act="up"><i class="k-white"></i>Next ▸</button>
-            </nav>
-            <div class="osd" id="osd" aria-hidden="true"></div>
-            <div class="static" aria-hidden="true"></div>
-            <div class="lines" aria-hidden="true"></div>
-            <div class="glass" aria-hidden="true"></div>
-            <button class="poweron" data-act="power"><span>Samiksha·TV</span><b>Press power</b><small>or tap the screen</small></button>
-          </div>
-        </div>
-        <div class="panel">
-          <span class="brand">Samiksha<b>·</b>TV</span>
-          <span class="grille" aria-hidden="true"></span>
-          <div class="chbtns"><button data-act="down" aria-label="Previous channel">CH −</button><button data-act="guide">GUIDE</button><button data-act="up" aria-label="Next channel">CH +</button></div>
-          <div class="knobs">
-            <button class="knob" id="knob" data-act="up" aria-label="Next channel"><i></i></button>
-            <span class="led" id="led" aria-hidden="true"></span>
-            <button class="pwr" data-act="power" aria-label="Power">⏻</button>
-          </div>
-        </div>
-      </div>
-      <div class="feet" aria-hidden="true"><i></i><i></i></div>
-    </div>
+<main class="desk">
+  <div class="book" id="book">
+    <div class="board" aria-hidden="true"></div>
+    <div class="half lh"><div class="slot" id="L"></div></div>
+    <div class="spine" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="half rh"><div class="slot" id="R"></div></div>
+    <div class="tabs" id="tabs"></div>
+    <button class="cover" id="cover" aria-label="Open the portfolio">
+      <span class="cover-label"><b id="cover-name"></b><small id="cover-sub"></small></span>
+      <span class="cover-rings" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    </button>
+  </div>
+</main>
 
-  </main>
-
-  <footer class="room-foot"><p>Use <kbd>◂</kbd> <kbd>▸</kbd> or the number keys to change channel. <kbd>G</kbd> opens the guide.</p></footer>
+<div class="pill" role="group" aria-label="Turn the page">
+  <button id="prev" aria-label="Previous page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <span id="where" aria-live="polite">Open the cover</span>
+  <button id="next" aria-label="Next page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
 </div>
 
 <div class="lightbox" id="lightbox" hidden><button aria-label="Close">✕</button><img alt=""><p></p></div>
 
-<script src="js/content.js?v=1798305988"></script>
-<script src="js/tv.js?v=1798305988"></script>
+<script src="js/content.js?v=1798640979"></script>
+<script src="js/character.js?v=1798640979"></script>
+<script src="js/book.js?v=1798640979"></script>
 </body>
 </html>
