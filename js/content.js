@@ -47,16 +47,15 @@ window.PORTFOLIO = {
 
   experience: [
     { role: "Product Designer", org: "Continum", when: "Oct 2025 to now",
-      detail: "Full-time since October 2025, after a contract from 2023 to mid-2025.",
-      points: ["Designed SaaS products, websites and landing pages for client projects and internal products using Figma and Framer.", "Designed product workflows and interfaces for ClientX and Fullbound, including lead qualification, demo booking and lead management.", "Created user flows, wireframes, prototypes and reusable UI components based on product requirements.", "Designed responsive website layouts and implemented websites using Framer.", "Worked with founders, clients and developers to gather requirements, review designs and complete projects.", "Worked across 9 projects, including 5 client projects and 4 internal products. Contributed to 6 shipped projects and designed more than 50 screens and pages."] }
+      detail: "Full-time Product Designer since October 2025, after working with the studio from 2023.",
+      points: ["9 projects: 5 for clients, 4 internal. Contributed to 6 shipped.", "More than 50 screens and pages.", "Worked with founders, clients and developers from requirements to delivery."] }
   ],
   education: { degree: "B.E. Computer Science and Engineering", school: "Sri Krishna Institute of Technology, Bengaluru", when: "2021 to 2025", grade: "CGPA 9.01/10" },
 
   skills: [
-    { group: "Product design", items: ["Product design", "UI/UX design", "User flows", "User journey mapping", "Information architecture", "Interaction design"] },
-    { group: "Process", items: ["User research", "Wireframing", "Prototyping", "Usability testing", "Design systems", "UI components", "Design handoff"] },
-    { group: "Web", items: ["Responsive web design", "Website design", "Landing page design", "Typography", "Visual design", "CMS implementation"] },
-    { group: "AI tools", items: ["AI-assisted research", "Design ideation", "Content generation", "Rapid prototyping", "Workflow automation"] }
+    { group: "Product design", items: ["UI/UX", "User flows", "Journey mapping", "Information architecture", "Interaction design"] },
+    { group: "Process", items: ["User research", "Wireframing", "Prototyping", "Usability testing", "Design systems", "Handoff"] },
+    { group: "Web", items: ["Responsive design", "Landing pages", "CRO", "Typography", "Visual design", "CMS"] }
   ],
   tools: [
     { name: "Figma", use: "Product design, prototyping, components", color: "#a259ff" },
