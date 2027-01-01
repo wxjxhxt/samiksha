@@ -56,7 +56,13 @@
       ${dl([["Client", esc(c.client)], ["Role", esc(c.role)], ["Platform", esc(c.platform)], ["Time", esc(c.duration)], ["Services", esc((c.services || []).join(", "))]])}</div>`);
     const shots = (list, title) => add(c.id, `<div class="pg shots n${list.length}">${H}${title ? `<h3>${esc(title)}</h3>` : ""}<div class="shots-in">${list.map(shotFig).join("")}</div></div>`, "shots");
     const full = im => shots([im]);
-    const rest = () => { while (imgs.length - k >= 2) shots([next(), next()]); if (k < imgs.length) shots([next()]); };
+    const rest = () => {
+      while (imgs.length - k >= 2) shots([next(), next()]);
+      if (k < imgs.length) {
+        const im = next(), sc = "";
+        add(c.id, `<div class="pg shots n1">${H}<div class="shots-in">${shotFig(im)}</div>${sc}</div>`, "shots");
+      }
+    };
     if (ba) shots([Object.assign({}, ba.before, { tag: "Before", title: "Home, earlier UI" }), Object.assign({}, ba.after, { tag: "After", title: "My day, new UI" })].filter(x => x.src), "Before and after");
     add(c.id, `<div class="pg">${H}<p class="kick sm">Discover</p><div class="cols"><section><h3>The brief</h3><p>${esc(c.overview)}</p></section>${c.challenge ? `<section><h3>The challenge</h3><p>${esc(c.challenge)}</p></section>` : ""}</div>${inl(next())}</div>`);
     const resultImg = imgs.length - k >= 1 ? imgs.pop() : null;
@@ -69,7 +75,8 @@
         ${r.users ? `<section><h3>Who it’s for</h3><p>${esc(r.users)}</p></section>` : ""}
         ${pains.length ? `<section><h3>Pain points</h3><ul class="pains">${pains.slice(0, 4).map(([pp, f]) => `<li><b>${esc(pp)}</b>${f ? `<span>${esc(f)}</span>` : ""}</li>`).join("")}</ul></section>` : ""}
         ${c.flow?.length ? `<section><h3>The journey</h3><ol class="journey">${c.flow.map((f, i) => `<li><em>${pad2(i + 1)}</em>${esc(f)}</li>`).join("")}</ol></section>` : ""}
-        ${r.methods ? `<section><h3>How I learned this</h3><p>${esc(r.methods)}</p></section>` : ""}${inl(resImg)}</div>`);
+        ${r.methods ? `<section><h3>How I learned this</h3><p>${esc(r.methods)}</p></section>` : ""}
+        ${c.scope?.length && !c.onboarding ? `<section class="scope-sec"><h3>Scope</h3><ul class="journey">${c.scope.map(x => `<li>${esc(x)}</li>`).join("")}</ul></section>` : ""}${inl(resImg)}</div>`);
     }
     if (c.brand?.colors?.length) {
       const b = c.brand, gf = ["Schibsted Grotesk", "Hanken Grotesk", "Fraunces"];
@@ -81,7 +88,7 @@
     }
     add(c.id, `<div class="pg">${H}<p class="kick sm">Develop</p><section><h3>My role</h3><p>${esc(c.myRole)}</p></section>
       ${c.approach?.length ? `<section><h3>The idea</h3><ol class="steps">${c.approach.slice(0, 4).map(a => `<li><span><b>${esc(a.t)}</b>${esc(a.d)}</span></li>`).join("")}</ol></section>` : ""}
-      ${c.scope?.length && !c.onboarding ? `<section class="scope-sec"><h3>Scope</h3><ul class="journey">${c.scope.map(x => `<li>${esc(x)}</li>`).join("")}</ul></section>` : ""}</div>`);
+      ${(imgs.length - k) % 2 === 1 ? inl(next()) : ""}</div>`);
     if (c.onboarding) {
       const o = c.onboarding;
       add(c.id, `<div class="pg">${H}<p class="kick sm">Develop</p><section><h3>${esc(o.title)}</h3><p>${esc(o.intro)}</p></section><ol class="mini">${o.steps.map(([l, t]) => `<li><b>${esc(l)}</b><span>${esc(t)}</span></li>`).join("")}</ol>
@@ -135,6 +142,8 @@
   // case studies, each closing on a page that points to the next one
   const casesAt = pages.length;
   sections.push({ id: "cases", name: "Case studies", start: casesAt });
+  add("cases", `<div class="pg">${head("Case studies", "Two deep dives")}<div class="open"><h2>Case studies</h2><p class="lead">Two projects from the first question to the shipped product: research, structure, design and what came of it.</p></div>
+    <ul class="csl">${studies.map(c => `<li><button data-proj="${esc(c.id)}"><img src="${esc(thumb(c))}" alt="" loading="lazy"><span><b>${esc(c.name)}</b>${esc(c.tagline)}</span></button></li>`).join("")}</ul></div>`);
   studies.forEach((c, n) => {
     subStart[c.id] = pages.length; detailed(c);
     const nx = studies[n + 1];
@@ -158,7 +167,7 @@
       <div><dt>2023 to 2025</dt><dd><b>Continum</b><span>Product Designer, contract</span></dd></div>
       <div><dt>${esc(e.when)}</dt><dd><b>${esc(e.school.split(",")[0])}</b><span>${esc(e.degree)}, ${esc(e.grade)}</span></dd></div></dl>
     <p class="clients"><b>Clients</b> ${esc(clients)}.</p></div>`);
-  add("about", `<div class="pg">${head("About", "Skills and tools")}<section><h3>How I work</h3><p class="lead sm">${esc(me.about[1])}</p></section>
+  add("about", `<div class="pg fill">${head("About", "Skills and tools")}<section><h3>How I work</h3><p class="lead sm">${esc(me.about[1])}</p></section>
     <div class="skills big">${P.skills.map(g => `<div><h4>${esc(g.group)}</h4><p>${g.items.map(esc).join(", ")}</p></div>`).join("")}</div>
     <section class="tools-sec"><h3>Tools</h3>${dl(P.tools.map(t => [t.name, esc(t.use)]))}</section></div>`);
   // how she designs
@@ -172,7 +181,7 @@
   ];
   add("process", `<div class="pg">${head("Process", "How I design")}<div class="open"><h2 class="big">How I<br>design</h2><p class="lead sm">${esc(me.intro.split(". ").slice(1).join(". "))}</p></div>
     <ol class="steps proc">${steps.slice(0, 3).map(([t, d]) => `<li><span><b>${esc(t)}</b>${esc(d)}</span></li>`).join("")}</ol></div>`);
-  add("process", `<div class="pg">${head("Process", "How I design")}<ol class="steps proc" start="4">${steps.slice(3).map(([t, d]) => `<li><span><b>${esc(t)}</b>${esc(d)}</span></li>`).join("")}</ol>
+  add("process", `<div class="pg fill">${head("Process", "How I design")}<ol class="steps proc" start="4">${steps.slice(3).map(([t, d]) => `<li><span><b>${esc(t)}</b>${esc(d)}</span></li>`).join("")}</ol>
     <section class="tools-sec"><h3>Tools</h3>${dl(P.tools.map(t => [t.name, esc(t.use)]))}</section></div>`);
 
   const contactAt = pages.length;
