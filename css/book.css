@@ -281,3 +281,12 @@ html:not(.opened) .spine{background:none}
 .cover.art-dream .cover-label b{font-size:calc(var(--pw) * .13);color:#fffaf0;text-shadow:0 2px 24px rgba(60,90,140,.35)}
 .cover.art-dream .cover-label b::before{content:"hey, I’m";display:block;font-family:Caveat,cursive;font-weight:500;font-size:.5em;letter-spacing:0;margin-bottom:.05em}
 .cover.art-dream .cover-label small{margin-top:.4em;font-family:Caveat,cursive;font-size:calc(var(--pw) * .06);color:#fffaf0;text-shadow:0 2px 16px rgba(60,90,140,.35)}
+
+/* screens inside text pages, filling the space that was left empty */
+.sf.inl{flex:1 1 0;min-height:26cqw;margin:4cqw 0 3cqw}
+.sf.inl .zoom{align-items:flex-start}
+.sf.inl figcaption{margin-top:1.4cqw;font-size:2.5cqw}
+.sf.inl figcaption b{font-size:3cqw}
+.scope-sec{margin-top:auto}
+.scope-sec .journey li{font-size:2.3cqw;padding:.8cqw 1.8cqw}
+.scope-line{font-size:2.6cqw;line-height:1.5;color:var(--ink)}
