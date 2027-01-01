@@ -17,7 +17,8 @@
   /* ---------- the pages ---------- */
   const pages = [];   // { sec, html, kind }
   const sections = []; // { id, name, start }
-  const add = (sec, html, kind = "text") => pages.push({ sec, html, kind });
+  let curSub = null;
+  const add = (sec, html, kind = "text") => pages.push({ sec, html, kind, sub: curSub });
 
   // 0, inside cover: who she is
   add("contents", `<div class="pg intro">
@@ -32,23 +33,8 @@
   const contentsAt = pages.length;
   add("contents", "");
 
-  // how she designs
-  const steps = [
-    ["Understand the problem", "Requirements, goals and constraints, worked out with founders, clients and developers."],
-    ["Map users and flows", "Who uses it, what they come to do and where they get stuck, as user flows and journeys."],
-    ["Wireframe", "Structure and information hierarchy before any visual design."],
-    ["Prototype", "Clickable flows in Figma, or a real build in Framer for websites."],
-    ["Test", "Check the flows with the people involved and fix what slows them down."],
-    ["Design system and handoff", "Reusable components, states and specs, so the build matches the design."]
-  ];
-  const procAt = pages.length;
-  sections.push({ id: "process", name: "Process", start: procAt });
-  add("process", `<div class="pg">${head("Process", "How I design")}<div class="open"><h2 class="big">How I<br>design</h2><p class="lead sm">${esc(me.intro.split(". ").slice(1).join(". "))}</p></div>
-    <ol class="steps proc">${steps.slice(0, 3).map(([t, d]) => `<li><span><b>${esc(t)}</b>${esc(d)}</span></li>`).join("")}</ol></div>`);
-  add("process", `<div class="pg">${head("Process", "How I design")}<ol class="steps proc" start="4">${steps.slice(3).map(([t, d]) => `<li><span><b>${esc(t)}</b>${esc(d)}</span></li>`).join("")}</ol>
-    <section class="tools-sec"><h3>Tools</h3>${dl(P.tools.map(t => [t.name, esc(t.use)]))}</section></div>`);
-
-  P.cases.forEach(c => {
+  const detailed = c => {
+    curSub = c.id;
     const name = c.name, sub = [kindOf(c), c.year].filter(Boolean).join(", ");
     const imgs = [];
     const fb = c.id === "fullbound";
@@ -61,8 +47,6 @@
     scr.forEach(x => imgs.push(x));
     (c.onboarding?.shots || []).forEach(x => imgs.push(Object.assign({}, x, fb ? { tag: "New UI" } : {})));
     (c.website?.shots || []).forEach(x => imgs.push(Object.assign({ tag: "Website" }, x)));
-    const start = pages.length;
-    sections.push({ id: c.id, name, start });
     const H = head(name, sub);
     let k = 0; const next = () => imgs[k++];
     const shotFig = im => `<figure class="sf"><button class="zoom" data-zoom="${esc(im.src)}" data-cap="${esc([name, im.title, im.text].filter(Boolean).join(". "))}" aria-label="${esc((im.title || name) + ", see it large")}"><img src="${esc(im.src)}" alt="${esc(im.title || name)}" loading="lazy"></button><figcaption>${im.tag ? `<em class="tagx ${im.tag === "New UI" || im.tag === "After" ? "new" : ""}">${esc(im.tag)}</em>` : ""}${im.title ? `<b>${esc(im.title)}</b>` : ""}<span>${esc(im.text || "")}</span></figcaption></figure>`;
@@ -108,7 +92,51 @@
     const pf = !stats && c.problems?.length ? `<ul class="pf">${c.problems.slice(0, 3).map(([p, f]) => `<li><span>${esc(p)}</span>${esc(f)}</li>`).join("")}</ul>` : "";
     add(c.id, `<div class="pg">${H}<p class="kick sm">Deliver</p><section><h3>The result</h3><p class="lead sm">${esc(c.outcome || c.myRole)}</p></section>${stats}${resultImg ? inl(resultImg) : pf}
       ${dl([["Platform", esc(c.platform)], ["Services", esc((c.services || []).join(", "))], ["Live", c.live ? `<a href="${esc(c.live)}" target="_blank" rel="noopener">${esc(c.live.replace(/^https?:\/\//, ""))} ↗</a>` : ""]])}</div>`);
-  });
+    curSub = null;
+  };
+
+
+  /* short entry for a project outside the two case studies */
+  const short = c => {
+    curSub = c.id;
+    const name = c.name, sub = [kindOf(c), c.year].filter(Boolean).join(", "), H = head(name, sub);
+    const imgs = [];
+    if (c.hero?.img) imgs.push({ src: c.hero.img, title: "", text: c.hero.caption });
+    (c.screens || []).forEach(x => imgs.push({ src: `img/${c.id}/${x.file}${x.dark ? "-dark" : ""}.jpg`, title: x.title, text: x.text }));
+    (c.website?.shots || []).forEach(x => imgs.push(Object.assign({}, x)));
+    let k = 0; const next = () => imgs[k++];
+    const fig = im => im ? `<figure class="sf inl"><button class="zoom" data-zoom="${esc(im.src)}" data-cap="${esc([name, im.title, im.text].filter(Boolean).join(". "))}" aria-label="${esc((im.title || name) + ", see it large")}"><img src="${esc(im.src)}" alt="${esc(im.title || name)}" loading="lazy"></button><figcaption>${im.title ? `<b>${esc(im.title)}</b>` : ""}<span>${esc(im.text || "")}</span></figcaption></figure>` : "";
+    add(c.id, `<div class="pg">${H}<div class="open"><h2>${esc(c.tagline)}</h2><p class="lead">${esc(c.summary)}</p></div>${fig(next())}
+      ${dl([["Client", esc(c.client)], ["Role", esc(c.role)], ["Services", esc((c.services || []).join(", "))], ["Live", c.live ? `<a href="${esc(c.live)}" target="_blank" rel="noopener">${esc(c.live.replace(/^https?:\/\//, ""))} ↗</a>` : ""]])}</div>`);
+    const chips = c.brand?.colors?.length ? `<div class="chips">${c.brand.colors.map(([n, hx]) => `<span title="${esc(n)} ${esc(hx)}" style="background:${esc(hx)}"></span>`).join("")}<em>Brand colours</em></div>` : "";
+    add(c.id, `<div class="pg">${H}<section><h3>What I did</h3><p>${esc(c.myRole)}</p></section>
+      ${c.approach?.length ? `<section><h3>The idea</h3><ol class="steps">${c.approach.slice(0, 4).map(a => `<li><span><b>${esc(a.t)}</b>${esc(a.d)}</span></li>`).join("")}</ol></section>` : ""}
+      <div class="duo">${imgs.slice(k, k + 2).map(im => fig(im).replace('class="sf inl"', 'class="sf"')).join("")}</div>${chips}</div>`);
+    curSub = null;
+  };
+
+  const isCase = c => ["fullbound", "skit"].includes(c.id);
+  const works = P.cases.filter(c => !isCase(c)), studies = ["fullbound", "skit"].map(id => P.cases.find(c => c.id === id)).filter(Boolean);
+  const subStart = {};
+
+  // projects: every project at a glance
+  const projectsAt = pages.length;
+  sections.push({ id: "projects", name: "Projects", start: projectsAt });
+  const all = [...studies, ...works];
+  const card = c => `<li><button data-proj="${esc(c.id)}"><img src="${esc(c.hero?.img || `img/${c.id}/${(c.screens || [])[0]?.file}.jpg`)}" alt="" loading="lazy"><b>${esc(c.name)}</b><span>${esc([kindOf(c), c.year].filter(Boolean).join(", "))}</span><em>${isCase(c) ? "Case study" : "Work"}</em></button></li>`;
+  add("projects", `<div class="pg projects">${head("Projects", span)}<h2>Everything I’ve made</h2><ul class="grid">${all.slice(0, 4).map(card).join("")}</ul></div>`);
+  add("projects", `<div class="pg projects">${head("Projects", span)}<ul class="grid">${all.slice(4, 8).map(card).join("")}</ul><p class="hint">Fullbound and SKIT have full case studies. The rest are shorter.</p></div>`);
+
+  // works
+  const worksAt = pages.length;
+  sections.push({ id: "works", name: "Works", start: worksAt });
+  works.forEach(c => { subStart[c.id] = pages.length; short(c); });
+  if (pages.length % 2) add("works", `<div class="pg blank"></div>`);
+
+  // case studies
+  const casesAt = pages.length;
+  sections.push({ id: "cases", name: "Case studies", start: casesAt });
+  studies.forEach(c => { subStart[c.id] = pages.length; detailed(c); });
 
   // about
   const aboutAt = pages.length;
@@ -123,18 +151,45 @@
   add("about", `<div class="pg">${head("About", "Skills and tools")}<section><h3>How I work</h3><p>${esc(me.about[1])}</p><ol class="flow inline">${P.process.map((f, i) => `<li><em>${pad2(i + 1)}</em>${esc(f)}</li>`).join("")}</ol></section>
     <div class="skills">${P.skills.map(g => `<div><h4>${esc(g.group)}</h4><p>${g.items.map(esc).join(", ")}</p></div>`).join("")}</div>
     ${dl(P.tools.map(t => [t.name, esc(t.use)]))}</div>`);
+  // how she designs
+  const steps = [
+    ["Understand the problem", "Requirements, goals and constraints, worked out with founders, clients and developers."],
+    ["Map users and flows", "Who uses it, what they come to do and where they get stuck, as user flows and journeys."],
+    ["Wireframe", "Structure and information hierarchy before any visual design."],
+    ["Prototype", "Clickable flows in Figma, or a real build in Framer for websites."],
+    ["Test", "Check the flows with the people involved and fix what slows them down."],
+    ["Design system and handoff", "Reusable components, states and specs, so the build matches the design."]
+  ];
+  add("process", `<div class="pg">${head("Process", "How I design")}<div class="open"><h2 class="big">How I<br>design</h2><p class="lead sm">${esc(me.intro.split(". ").slice(1).join(". "))}</p></div>
+    <ol class="steps proc">${steps.slice(0, 3).map(([t, d]) => `<li><span><b>${esc(t)}</b>${esc(d)}</span></li>`).join("")}</ol></div>`);
+  add("process", `<div class="pg">${head("Process", "How I design")}<ol class="steps proc" start="4">${steps.slice(3).map(([t, d]) => `<li><span><b>${esc(t)}</b>${esc(d)}</span></li>`).join("")}</ol>
+    <section class="tools-sec"><h3>Tools</h3>${dl(P.tools.map(t => [t.name, esc(t.use)]))}</section></div>`);
+
   const contactAt = pages.length;
+  sections.push({ id: "contact", name: "Contact", start: contactAt });
   add("about", `<div class="pg contact">${head("Contact", "Say hello")}<div class="open"><h2>Let’s make something together.</h2><p class="lead sm">${esc(me.availability)}. Email is the quickest way to reach me.</p></div>
     <a class="mail" href="mailto:${esc(me.email)}">${esc(me.email)}</a>
     <div class="links">${me.links.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`).join("")}</div>
-    <a class="btn" href="${esc(P.media.resumePdf)}" target="_blank" rel="noopener">Download résumé</a>
+    <a class="btn" href="${esc(P.media.resumePdf)}" target="_blank" rel="noopener">Download resume</a>
     ${dl([["Based in", esc(me.city)], ["Time zone", "India Standard Time, UTC+5:30"]])}</div>`);
-  add("about", `<div class="pg full closing"><img src="${esc(P.media.portrait)}" alt="${esc(me.name)}"><div class="closing-txt">${dl([["Now", `${esc(me.role)}, Continum`], ["Open to", `<i class="dot"></i>${esc(me.availability.replace(/^Open to /i, ""))}`]])}</div></div>`, "image");
-  if (pages.length % 2) add("about", `<div class="pg blank"></div>`);
+  add("contact", `<div class="pg full closing"><img src="${esc(P.media.portrait)}" alt="${esc(me.name)}"><div class="closing-txt">${dl([["Now", `${esc(me.role)}, Continum`], ["Open to", `<i class="dot"></i>${esc(me.availability.replace(/^Open to /i, ""))}`]])}</div></div>`, "image");
+  const resumeAt = pages.length;
+  sections.push({ id: "resume", name: "Resume", start: resumeAt });
+  const ex = P.experience[0];
+  add("resume", `<div class="pg resume">${head("Resume", "Product Designer")}<div class="open"><h2>Resume</h2><p class="lead sm">${esc(me.intro)}</p></div>
+    <dl class="meta cv"><div><dt>${esc(ex.when)}</dt><dd><b>${esc(ex.org)}</b><span>${esc(ex.role)}, full-time</span></dd></div>
+      <div><dt>2023 to 2025</dt><dd><b>Continum</b><span>Product Designer, contract</span></dd></div>
+      <div><dt>${esc(P.education.when)}</dt><dd><b>${esc(P.education.school.split(",")[0])}</b><span>${esc(P.education.degree)}, ${esc(P.education.grade)}</span></dd></div></dl>
+    <ul class="pains">${ex.points.map(x => `<li><b>${esc(x)}</b></li>`).join("")}</ul>
+    </div>`);
+  add("resume", `<div class="pg resume">${head("Resume", "Skills and tools")}<div class="skills">${P.skills.map(g => `<div><h4>${esc(g.group)}</h4><p>${g.items.map(esc).join(", ")}</p></div>`).join("")}</div>
+    <section class="tools-sec"><h3>Tools</h3>${dl(P.tools.map(t => [t.name, esc(t.use)]))}</section>
+    <a class="btn" href="${esc(P.media.resumePdf)}" target="_blank" rel="noopener">Download resume</a></div>`);
+  if (pages.length % 2) add("resume", `<div class="pg blank"></div>`);
 
   // contents page, now that page numbers are known
-  pages[contentsAt].html = `<div class="pg">${head("Contents", span)}<h2 class="big">Selected<br>work</h2>
-    <ol class="toc">${sections.map(s => { const c = P.cases.find(x => x.id === s.id); return `<li><button data-page="${s.start}"><b>${esc(s.name)}</b><span>${c ? esc([kindOf(c), c.year].filter(Boolean).join(", ")) : s.id === "process" ? "How I design" : "CV and contact"}</span><em>${s.start}</em></button></li>`; }).join("")}</ol>
+  pages[contentsAt].html = `<div class="pg">${head("Contents", span)}<h2 class="big">Contents</h2>
+    <ol class="toc">${sections.map(x => `<li><button data-page="${x.start}"><b>${esc(x.name)}</b><span>${esc(({ projects: "Everything at a glance", works: "Six shorter projects", cases: "Fullbound and SKIT in depth", about: "Who I am and how I design", contact: "Say hello", resume: "Experience and download" })[x.id] || "")}</span><em>${x.start}</em></button></li>`).join("")}</ol>
     <p class="hint">Pick a tab, or turn the page.</p></div>`;
 
   /* ---------- the guide beside the binder ---------- */
@@ -155,10 +210,11 @@
   const lineFor = i => {
     if (!open) return "Hi! I’m Samiksha’s little guide. Tap the binder to open her work.";
     if (i < (sections[0]?.start ?? 2)) return "This is everything she’s worked on. Pick a tab, or turn the page.";
+    if (i >= resumeAt) return "Her resume, with a download if you want to keep it.";
     if (i >= contactAt) return "She’s open to global opportunities. Say hello, she reads every email.";
-    if (i >= aboutAt) return "That’s Samiksha. She designs SaaS products, web apps and websites.";
-    if (secOf(i)?.id === "process") return "This is how she works, from the first question to the handoff.";
-    const c = P.cases.find(x => x.id === secOf(i)?.id);
+    if (i >= aboutAt) return /Process/.test(pages[i]?.html.slice(0, 80)) ? "This is how she works, from the first question to the handoff." : "That’s Samiksha. She designs SaaS products, web apps and websites.";
+    if (i < worksAt) return "Here’s everything she’s made. Tap one to jump straight to it.";
+    const c = P.cases.find(x => x.id === pages[i]?.sub);
     return c ? `${c.name}. ${c.tagline}` : "";
   };
 
@@ -175,8 +231,11 @@
   const secOf = i => [...sections].reverse().find(s => i >= s.start);
   const label = i => {
     const s = secOf(i); if (!s || i < (sections[0]?.start ?? 2)) return "Contents";
-    const all = pages.map((p, k) => k).filter(k => secOf(k) === s), n = all.indexOf(i) + 1;
-    return `${s.name}, ${Math.ceil(n / (single() ? 1 : 2))} of ${Math.ceil(all.length / (single() ? 1 : 2))}`;
+    const sb = pages[i]?.sub || (single() ? null : pages[i + 1 - 2 * (i % 2)]?.sub);
+    const c = sb && P.cases.find(x => x.id === sb);
+    const all = pages.map((p, k) => k).filter(k => c ? pages[k].sub === sb : secOf(k) === s), n = all.indexOf(i) + 1;
+    const d = single() ? 1 : 2;
+    return `${c ? `${s.name}: ${c.name}` : s.name}, ${Math.max(1, Math.ceil(n / d))} of ${Math.ceil(all.length / d)}`;
   };
 
   const paint = () => {
@@ -235,7 +294,7 @@
 
   /* ---------- events ---------- */
   document.addEventListener("click", ev => {
-    const t = ev.target.closest("[data-page],[data-go],[data-zoom],#prev,#next,#cover");
+    const t = ev.target.closest("[data-page],[data-go],[data-proj],[data-zoom],#prev,#next,#cover");
     if (!t) {
       const pg = ev.target.closest(".page"); if (!pg || ev.target.closest("a,button") || single()) return;
       step(pg.classList.contains("r") ? 1 : -1); return;
@@ -244,7 +303,8 @@
     else if (t.id === "prev") step(-1);
     else if (t.id === "next") step(1);
     else if (t.dataset.zoom) zoom(t.dataset.zoom, t.dataset.cap);
-    else if (t.dataset.go) { ev.preventDefault(); const to = { work: contentsAt, about: aboutAt, contact: contactAt }[t.dataset.go] ?? 0; open ? flip(to) : openCover(to); }
+    else if (t.dataset.proj) { const to = subStart[t.dataset.proj] ?? projectsAt; open ? flip(to) : openCover(to); }
+    else if (t.dataset.go) { ev.preventDefault(); const to = { projects: projectsAt, works: worksAt, cases: casesAt, about: aboutAt, contact: contactAt, resume: resumeAt }[t.dataset.go] ?? 0; open ? flip(to) : openCover(to); }
     else openCover(+t.dataset.page);
   });
   document.addEventListener("keydown", ev => {
@@ -276,7 +336,7 @@
     if (art === "dream") { $("#cover-name").textContent = me.first; $("#cover-sub").textContent = "a product designer!"; }
   }
   const h = location.hash.slice(1), byId = sections.find(s => s.id === h);
-  const startAt = byId ? byId.start : /^p\d+$/.test(h) ? +h.slice(1) : h === "about" ? aboutAt : h === "contact" ? contactAt : h === "work" ? contentsAt : null;
+  const startAt = byId ? byId.start : h in subStart ? subStart[h] : /^p\d+$/.test(h) ? +h.slice(1) : h === "case-studies" ? casesAt : h === "work" ? projectsAt : null;
   paint();
   if (startAt !== null) { cover.hidden = true; openCover(startAt); }
 })();

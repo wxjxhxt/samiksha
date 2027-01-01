@@ -31,7 +31,7 @@ Put files in `media/` and set their paths in the `media` block at the top of `js
 | Intro video poster frame (optional) | `media/intro-poster.jpg` | `introPoster: "media/intro-poster.jpg"` |
 | Resume PDF | `media/Samiksha-Malge-Resume.pdf` | `resumePdf: "media/Samiksha-Malge-Resume.pdf"` |
 
-Until a file is set, the portrait is left out, the intro video is hidden and the résumé shows as a page built from the content.
+Until a file is set, the portrait is left out, the intro video is hidden and the resume shows as a page built from the content.
 
 ### Case study screens
 
