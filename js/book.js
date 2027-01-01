@@ -97,7 +97,7 @@
 
 
   /* short entry for a project outside the two case studies */
-  const short = c => {
+  const short = (c, nx) => {
     curSub = c.id;
     const name = c.name, sub = [kindOf(c), c.year].filter(Boolean).join(", "), H = head(name, sub);
     const imgs = [];
@@ -110,8 +110,9 @@
       ${dl([["Client", esc(c.client)], ["Role", esc(c.role)], ["Services", esc((c.services || []).join(", "))], ["Live", c.live ? `<a href="${esc(c.live)}" target="_blank" rel="noopener">${esc(c.live.replace(/^https?:\/\//, ""))} ↗</a>` : ""]])}</div>`);
     const chips = c.brand?.colors?.length ? `<div class="chips">${c.brand.colors.map(([n, hx]) => `<span title="${esc(n)} ${esc(hx)}" style="background:${esc(hx)}"></span>`).join("")}<em>Brand colours</em></div>` : "";
     add(c.id, `<div class="pg">${H}<section><h3>What I did</h3><p>${esc(c.myRole)}</p></section>
-      ${c.approach?.length ? `<section><h3>The idea</h3><ol class="steps">${c.approach.slice(0, 4).map(a => `<li><span><b>${esc(a.t)}</b>${esc(a.d)}</span></li>`).join("")}</ol></section>` : ""}
-      <div class="duo">${imgs.slice(k, k + 2).map(im => fig(im).replace('class="sf inl"', 'class="sf"')).join("")}</div>${chips}</div>`);
+      ${c.approach?.length ? `<section><h3>The idea</h3><ol class="steps two">${c.approach.slice(0, 4).map(a => `<li><span><b>${esc(a.t)}</b>${esc(a.d)}</span></li>`).join("")}</ol></section>` : ""}
+      <div class="duo">${imgs.slice(k, k + 2).map(im => fig(im).replace('class="sf inl"', 'class="sf"')).join("")}</div>
+      <div class="foot">${chips}${nx ? `<button class="nextp" data-proj="${esc(nx.id)}">Next: ${esc(nx.name)} →</button>` : `<button class="nextp" data-go="cases">Next: the case studies →</button>`}</div></div>`);
     curSub = null;
   };
 
@@ -119,24 +120,33 @@
   const works = P.cases.filter(c => !isCase(c)), studies = ["fullbound", "skit"].map(id => P.cases.find(c => c.id === id)).filter(Boolean);
   const subStart = {};
 
-  // projects: every project at a glance
-  const projectsAt = pages.length;
-  sections.push({ id: "projects", name: "Projects", start: projectsAt });
-  const all = [...studies, ...works];
-  const card = c => `<li><button data-proj="${esc(c.id)}"><img src="${esc(c.hero?.img || `img/${c.id}/${(c.screens || [])[0]?.file}.jpg`)}" alt="" loading="lazy"><b>${esc(c.name)}</b><span>${esc([kindOf(c), c.year].filter(Boolean).join(", "))}</span><em>${isCase(c) ? "Case study" : "Work"}</em></button></li>`;
-  add("projects", `<div class="pg projects">${head("Projects", span)}<h2>Everything I’ve made</h2><ul class="grid">${all.slice(0, 4).map(card).join("")}</ul></div>`);
-  add("projects", `<div class="pg projects">${head("Projects", span)}<ul class="grid">${all.slice(4, 8).map(card).join("")}</ul><p class="hint">Fullbound and SKIT have full case studies. The rest are shorter.</p></div>`);
-
-  // works
-  const worksAt = pages.length;
-  sections.push({ id: "works", name: "Works", start: worksAt });
-  works.forEach(c => { subStart[c.id] = pages.length; short(c); });
+  // work: an index of the six shorter projects, then one spread each
+  const worksAt = pages.length, projectsAt = worksAt;
+  sections.push({ id: "works", name: "Work", start: worksAt });
+  const thumb = c => c.hero?.img || `img/${c.id}/${(c.screens || [])[0]?.file}.jpg`;
+  const wIndex = pages.length;
+  add("works", "");
+  add("works", `<div class="pg projects">${head("Work", "Six projects")}<ul class="grid g3">${works.map(c => `<li><button data-proj="${esc(c.id)}"><img src="${esc(thumb(c))}" alt="" loading="lazy"><b>${esc(c.name)}</b><span>${esc([kindOf(c), c.year].filter(Boolean).join(", "))}</span></button></li>`).join("")}</ul></div>`);
+  works.forEach((c, n) => { subStart[c.id] = pages.length; short(c, works[n + 1]); });
+  pages[wIndex].html = `<div class="pg">${head("Work", "Six projects")}<div class="open"><h2>Work</h2><p class="lead">Six shorter projects, one spread each: what it is, what I did and the screens. The two deep dives live under Case studies.</p></div>
+    <ol class="toc sm">${works.map(c => `<li><button data-proj="${esc(c.id)}"><b>${esc(c.name)}</b><span>${esc(kindOf(c))}</span><em>${subStart[c.id]}</em></button></li>`).join("")}</ol></div>`;
   if (pages.length % 2) add("works", `<div class="pg blank"></div>`);
 
-  // case studies
+  // case studies, each closing on a page that points to the next one
   const casesAt = pages.length;
   sections.push({ id: "cases", name: "Case studies", start: casesAt });
-  studies.forEach(c => { subStart[c.id] = pages.length; detailed(c); });
+  studies.forEach((c, n) => {
+    subStart[c.id] = pages.length; detailed(c);
+    const nx = studies[n + 1];
+    curSub = c.id;
+    const card = nx
+      ? `<button class="upnext" data-proj="${esc(nx.id)}"><img src="${esc(thumb(nx))}" alt=""><span><em>Next case study</em><b>${esc(nx.name)}</b>${esc(nx.tagline)}<i>Read it →</i></span></button>`
+      : `<button class="upnext" data-go="about"><img src="${esc(P.media.portrait)}" alt=""><span><em>Up next</em><b>About me</b>Who I am and how I design.<i>Meet Samiksha →</i></span></button>`;
+    add(c.id, `<div class="pg endcase">${head(c.name, "End of case study")}<p class="kick sm">The end</p><h2>That’s the ${esc(c.name)} case study.</h2>
+      <p class="lead sm">Thanks for reading. ${nx ? "There’s one more." : "Next, a little about me."}</p>${card}
+      <div class="foot"><button class="nextp ghost" data-proj="${esc(c.id)}">← Back to the start</button><button class="nextp ghost" data-go="works">All work</button></div></div>`);
+    curSub = null;
+  });
 
   // about
   const aboutAt = pages.length;
@@ -148,9 +158,9 @@
       <div><dt>2023 to 2025</dt><dd><b>Continum</b><span>Product Designer, contract</span></dd></div>
       <div><dt>${esc(e.when)}</dt><dd><b>${esc(e.school.split(",")[0])}</b><span>${esc(e.degree)}, ${esc(e.grade)}</span></dd></div></dl>
     <p class="clients"><b>Clients</b> ${esc(clients)}.</p></div>`);
-  add("about", `<div class="pg">${head("About", "Skills and tools")}<section><h3>How I work</h3><p>${esc(me.about[1])}</p><ol class="flow inline">${P.process.map((f, i) => `<li><em>${pad2(i + 1)}</em>${esc(f)}</li>`).join("")}</ol></section>
-    <div class="skills">${P.skills.map(g => `<div><h4>${esc(g.group)}</h4><p>${g.items.map(esc).join(", ")}</p></div>`).join("")}</div>
-    ${dl(P.tools.map(t => [t.name, esc(t.use)]))}</div>`);
+  add("about", `<div class="pg">${head("About", "Skills and tools")}<section><h3>How I work</h3><p class="lead sm">${esc(me.about[1])}</p></section>
+    <div class="skills big">${P.skills.map(g => `<div><h4>${esc(g.group)}</h4><p>${g.items.map(esc).join(", ")}</p></div>`).join("")}</div>
+    <section class="tools-sec"><h3>Tools</h3>${dl(P.tools.map(t => [t.name, esc(t.use)]))}</section></div>`);
   // how she designs
   const steps = [
     ["Understand the problem", "Requirements, goals and constraints, worked out with founders, clients and developers."],
@@ -182,15 +192,14 @@
       <div><dt>${esc(P.education.when)}</dt><dd><b>${esc(P.education.school.split(",")[0])}</b><span>${esc(P.education.degree)}, ${esc(P.education.grade)}</span></dd></div></dl>
     <ul class="pains">${ex.points.map(x => `<li><b>${esc(x)}</b></li>`).join("")}</ul>
     </div>`);
-  add("resume", `<div class="pg resume">${head("Resume", "Skills and tools")}<div class="skills">${P.skills.map(g => `<div><h4>${esc(g.group)}</h4><p>${g.items.map(esc).join(", ")}</p></div>`).join("")}</div>
-    <section class="tools-sec"><h3>Tools</h3>${dl(P.tools.map(t => [t.name, esc(t.use)]))}</section>
-    <a class="btn" href="${esc(P.media.resumePdf)}" target="_blank" rel="noopener">Download resume</a></div>`);
+  add("resume", `<div class="pg resume">${head("Resume", "One page, PDF")}<a class="doc" href="${esc(P.media.resumePdf)}" target="_blank" rel="noopener" aria-label="Open the resume PDF"><img src="media/resume-preview.jpg" alt="The one-page resume"></a>
+    <div class="foot"><span class="src">One page, PDF</span><a class="btn" href="${esc(P.media.resumePdf)}" target="_blank" rel="noopener">Download resume</a></div></div>`);
   if (pages.length % 2) add("resume", `<div class="pg blank"></div>`);
 
   // contents page, now that page numbers are known
   pages[contentsAt].html = `<div class="pg">${head("Contents", span)}<h2 class="big">Contents</h2>
-    <ol class="toc">${sections.map(x => `<li><button data-page="${x.start}"><b>${esc(x.name)}</b><span>${esc(({ projects: "Everything at a glance", works: "Six shorter projects", cases: "Fullbound and SKIT in depth", about: "Who I am and how I design", contact: "Say hello", resume: "Experience and download" })[x.id] || "")}</span><em>${x.start}</em></button></li>`).join("")}</ol>
-    <p class="hint">Pick a tab, or turn the page.</p></div>`;
+    <ol class="toc">${sections.map(x => `<li><button data-page="${x.start}"><b>${esc(x.name)}</b><span>${esc(({ works: "Six shorter projects", cases: "Fullbound and SKIT in depth", about: "Who I am and how I design", contact: "Say hello", resume: "Experience and download" })[x.id] || "")}</span><em>${x.start}</em></button></li>`).join("")}</ol>
+    <div class="feat"><p class="kick sm">Start with the case studies</p><ul>${studies.map(c => `<li><button data-proj="${esc(c.id)}"><img src="${esc(thumb(c))}" alt=""><b>${esc(c.name)}</b><span>${esc(kindOf(c))}</span></button></li>`).join("")}</ul></div></div>`;
 
   /* ---------- the guide beside the binder ---------- */
   const guideLook = () => matchMedia("(max-width: 760px)").matches
@@ -213,7 +222,8 @@
     if (i >= resumeAt) return "Her resume, with a download if you want to keep it.";
     if (i >= contactAt) return "She’s open to global opportunities. Say hello, she reads every email.";
     if (i >= aboutAt) return /Process/.test(pages[i]?.html.slice(0, 80)) ? "This is how she works, from the first question to the handoff." : "That’s Samiksha. She designs SaaS products, web apps and websites.";
-    if (i < worksAt) return "Here’s everything she’s made. Tap one to jump straight to it.";
+    if (i < worksAt + 2) return "Six shorter projects. Tap one to jump straight to it.";
+    if (pages[i]?.html.includes("endcase")) return "That’s the end of this one. The next is right there.";
     const c = P.cases.find(x => x.id === pages[i]?.sub);
     return c ? `${c.name}. ${c.tagline}` : "";
   };
@@ -233,9 +243,10 @@
     const s = secOf(i); if (!s || i < (sections[0]?.start ?? 2)) return "Contents";
     const sb = pages[i]?.sub || (single() ? null : pages[i + 1 - 2 * (i % 2)]?.sub);
     const c = sb && P.cases.find(x => x.id === sb);
-    const all = pages.map((p, k) => k).filter(k => c ? pages[k].sub === sb : secOf(k) === s), n = all.indexOf(i) + 1;
+    const all = pages.map((p, k) => k).filter(k => c ? pages[k].sub === sb : secOf(k) === s && !pages[k].sub), n = all.indexOf(i) + 1;
     const d = single() ? 1 : 2;
-    return `${c ? `${s.name}: ${c.name}` : s.name}, ${Math.max(1, Math.ceil(n / d))} of ${Math.ceil(all.length / d)}`;
+    const tot = Math.ceil(all.length / d), at = Math.max(1, Math.ceil(n / d));
+    return `${c ? `${s.name} · ${c.name}` : s.name}${tot > 1 ? `, ${at} of ${tot}` : ""}`;
   };
 
   const paint = () => {
@@ -304,7 +315,7 @@
     else if (t.id === "next") step(1);
     else if (t.dataset.zoom) zoom(t.dataset.zoom, t.dataset.cap);
     else if (t.dataset.proj) { const to = subStart[t.dataset.proj] ?? projectsAt; open ? flip(to) : openCover(to); }
-    else if (t.dataset.go) { ev.preventDefault(); const to = { projects: projectsAt, works: worksAt, cases: casesAt, about: aboutAt, contact: contactAt, resume: resumeAt }[t.dataset.go] ?? 0; open ? flip(to) : openCover(to); }
+    else if (t.dataset.go) { ev.preventDefault(); const to = { projects: worksAt, works: worksAt, work: worksAt, cases: casesAt, about: aboutAt, contact: contactAt, resume: resumeAt }[t.dataset.go] ?? 0; open ? flip(to) : openCover(to); }
     else openCover(+t.dataset.page);
   });
   document.addEventListener("keydown", ev => {
@@ -336,7 +347,7 @@
     if (art === "dream") { $("#cover-name").textContent = me.first; $("#cover-sub").textContent = "a product designer!"; }
   }
   const h = location.hash.slice(1), byId = sections.find(s => s.id === h);
-  const startAt = byId ? byId.start : h in subStart ? subStart[h] : /^p\d+$/.test(h) ? +h.slice(1) : h === "case-studies" ? casesAt : h === "work" ? projectsAt : null;
+  const startAt = byId ? byId.start : h in subStart ? subStart[h] : /^p\d+$/.test(h) ? +h.slice(1) : h === "case-studies" ? casesAt : h === "work" ? worksAt : null;
   paint();
   if (startAt !== null) { cover.hidden = true; openCover(startAt); }
 })();
