@@ -74,6 +74,7 @@ window.PORTFOLIO = {
   cases: [
     {
       id: "fullbound",
+      brand: {"colors": [["Page", "#F3F2EE"], ["Text", "#171717"], ["Muted", "#66635C"], ["Panel line", "#E5E3DE"], ["Blue", "#2563EB"], ["Felt", "#1F3D2C"]], "source": "The new look's product tokens."},
       research: { users: "Agency owners and sales teams running leads, pipeline, follow-up and reporting.", methods: "" },
       name: "Fullbound", year: "2026", live: "https://gofullbound.com",
       kind: "Product design · SaaS", tag: "Customer acquisition · Product UX",
@@ -157,6 +158,7 @@ window.PORTFOLIO = {
     },
     {
       id: "clientx",
+      brand: {"colors": [["Paper", "#E9E6DD"], ["Card", "#FCFBF6"], ["Ink", "#262420"], ["Muted", "#8B8678"], ["Line", "#DAD5C9"], ["Accent", "#3A5BC8"]], "type": [["Headings", "Schibsted Grotesk"], ["Text", "Hanken Grotesk"], ["Serif moments", "Fraunces"]], "source": "The product's design tokens."},
       research: { users: "Sales and growth teams, and the website visitors they want to turn into meetings.", methods: "" },
       name: "ClientX",
       kind: "Product design · B2B SaaS", tag: "B2B SaaS · Lead qualification and sales workflows",
@@ -201,6 +203,7 @@ window.PORTFOLIO = {
     },
     {
       id: "skit",
+      brand: {"colors": [["Background", "#FFFFFF"], ["Green", "#426A61"], ["Sage", "#568581"], ["Mist", "#B5C3BF"], ["Ink", "#21211D"]], "source": "Sampled from the site's screens."},
       research: { users: "Prospective students, parents, current students and staff.", methods: "" },
       name: "SKIT", year: "2025", live: "https://skit.org.in",
       kind: "Website design · Education", tag: "Education · Website UX",
@@ -239,6 +242,7 @@ window.PORTFOLIO = {
     },
     {
       id: "continum",
+      brand: {"colors": [["Black", "#000000"], ["Red", "#A31614"], ["Deep red", "#6B1618"], ["White", "#FCFCFB"], ["Grey", "#999896"]], "source": "Sampled from the site's screens."},
       research: { users: "", methods: "" },
       name: "Continum", year: "2026", live: "https://continum.in",
       kind: "Web design · Studio", tag: "Brand-led website · Responsive",
@@ -269,6 +273,7 @@ window.PORTFOLIO = {
     },
     {
       id: "sailtech",
+      brand: {"colors": [["Background", "#FFFFFF"], ["Navy", "#004175"], ["Sky", "#B0D6E1"], ["Teal", "#1B8782"], ["Ink", "#253132"]], "source": "Sampled from the site's screens."},
       research: { users: "Independent hoteliers and restaurant owners.", methods: "" },
       name: "Sail", year: "2026", live: "https://sailtech.ai",
       kind: "Website design · AI SaaS", tag: "Hospitality AI · SaaS website",
@@ -299,6 +304,7 @@ window.PORTFOLIO = {
     },
     {
       id: "stagejoy",
+      brand: {"colors": [["Linen", "#EEEDE9"], ["Taupe", "#87735E"], ["Walnut", "#5D442B"], ["Espresso", "#22170D"], ["Stone", "#B7AFA4"]], "type": [["Headings", "An elegant serif"], ["Text", "A clean sans"]], "source": "Sampled from the site's screens."},
       research: { users: "Real estate agents and home sellers.", methods: "" },
       name: "StageJoy", year: "2026", live: "https://stagejoy.com",
       kind: "Website design · Real estate", tag: "Website design · Premium visual direction",
@@ -329,6 +335,7 @@ window.PORTFOLIO = {
     },
     {
       id: "marcadot",
+      brand: {"colors": [["Black", "#080808"], ["Yellow", "#D9CB3A"], ["Off-white", "#F2F2F1"], ["Graphite", "#4E4D4C"]], "type": [["Headings", "An editorial serif"]], "source": "Sampled from the site's screens."},
       research: { users: "", methods: "" },
       name: "Marcadot", year: "2025",
       kind: "Website design · Marketing agency", tag: "Brand website · Visual direction",
@@ -358,6 +365,7 @@ window.PORTFOLIO = {
     },
     {
       id: "ukgroups",
+      brand: {"colors": [["Background", "#F0F0F0"], ["Maroon", "#541F11"], ["Clay", "#744A37"], ["Night", "#150809"], ["Steel", "#607894"]], "source": "Sampled from the site's screens."},
       research: { users: "Home buyers and investors in Hubballi and Dharwad.", methods: "" },
       name: "UK Groups",
       kind: "Website design · Real estate", tag: "Real estate · Website design",

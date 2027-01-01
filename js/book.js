@@ -74,31 +74,39 @@
     const full = im => shots([im]);
     const rest = () => { while (imgs.length - k >= 2) shots([next(), next()]); if (k < imgs.length) shots([next()]); };
     if (ba) shots([Object.assign({}, ba.before, { tag: "Before", title: "Home, earlier UI" }), Object.assign({}, ba.after, { tag: "After", title: "My day, new UI" })].filter(x => x.src), "Before and after");
-    add(c.id, `<div class="pg">${H}<div class="cols"><section><h3>The brief</h3><p>${esc(c.overview)}</p></section>${c.challenge ? `<section><h3>The challenge</h3><p>${esc(c.challenge)}</p></section>` : ""}</div>${inl(next())}</div>`);
+    add(c.id, `<div class="pg">${H}<p class="kick sm">Discover</p><div class="cols"><section><h3>The brief</h3><p>${esc(c.overview)}</p></section>${c.challenge ? `<section><h3>The challenge</h3><p>${esc(c.challenge)}</p></section>` : ""}</div>${inl(next())}</div>`);
     const resultImg = imgs.length - k >= 1 ? imgs.pop() : null;
     {
       const r = c.research || {};
       const sparse = (r.users ? 1 : 0) + Math.min((c.problems || []).length, 4) < 3;
       const resImg = sparse && (imgs.length - k) % 2 === 1 ? next() : null;
       const pains = (c.problems || []).length ? c.problems : (c.challenge ? [[c.challenge, ""]] : []);
-      add(c.id, `<div class="pg ux">${H}<p class="kick sm">UX research</p>
+      add(c.id, `<div class="pg ux">${H}<p class="kick sm">Define · UX research</p>
         ${r.users ? `<section><h3>Who it’s for</h3><p>${esc(r.users)}</p></section>` : ""}
         ${pains.length ? `<section><h3>Pain points</h3><ul class="pains">${pains.slice(0, 4).map(([pp, f]) => `<li><b>${esc(pp)}</b>${f ? `<span>${esc(f)}</span>` : ""}</li>`).join("")}</ul></section>` : ""}
         ${c.flow?.length ? `<section><h3>The journey</h3><ol class="journey">${c.flow.map((f, i) => `<li><em>${pad2(i + 1)}</em>${esc(f)}</li>`).join("")}</ol></section>` : ""}
         ${r.methods ? `<section><h3>How I learned this</h3><p>${esc(r.methods)}</p></section>` : ""}${inl(resImg)}</div>`);
     }
-    add(c.id, `<div class="pg">${H}<section><h3>My role</h3><p>${esc(c.myRole)}</p></section>
+    if (c.brand?.colors?.length) {
+      const b = c.brand, gf = ["Schibsted Grotesk", "Hanken Grotesk", "Fraunces"];
+      const dark = hx => { const n = parseInt(hx.slice(1), 16); return ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 < 140; };
+      add(c.id, `<div class="pg brand">${H}<p class="kick sm">Deliver · Brand guidelines</p><h3>Colour</h3>
+        <ul class="sw">${b.colors.map(([n, hx]) => `<li style="background:${esc(hx)};color:${dark(hx) ? "#fff" : "#1d1f24"}"><b>${esc(n)}</b><span>${esc(hx)}</span></li>`).join("")}</ul>
+        ${b.type?.length ? `<h3>Type</h3><ul class="ty">${b.type.map(([r, f]) => `<li><em style="${gf.includes(f) ? `font-family:'${f}',serif` : /serif/i.test(f) && !/sans/i.test(f) ? "font-family:Georgia,serif" : ""}">Aa</em><span><b>${esc(f)}</b>${esc(r)}</span></li>`).join("")}</ul>` : ""}
+        <p class="src">${esc(b.source)}</p></div>`);
+    }
+    add(c.id, `<div class="pg">${H}<p class="kick sm">Develop</p><section><h3>My role</h3><p>${esc(c.myRole)}</p></section>
       ${c.approach?.length ? `<section><h3>The idea</h3><ol class="steps">${c.approach.slice(0, 4).map(a => `<li><span><b>${esc(a.t)}</b>${esc(a.d)}</span></li>`).join("")}</ol></section>` : ""}
       ${c.scope?.length && !c.onboarding ? `<section class="scope-sec"><h3>Scope</h3><ul class="journey">${c.scope.map(x => `<li>${esc(x)}</li>`).join("")}</ul></section>` : ""}</div>`);
     if (c.onboarding) {
       const o = c.onboarding;
-      add(c.id, `<div class="pg">${H}<section><h3>${esc(o.title)}</h3><p>${esc(o.intro)}</p></section><ol class="mini">${o.steps.map(([l, t]) => `<li><b>${esc(l)}</b><span>${esc(t)}</span></li>`).join("")}</ol>
+      add(c.id, `<div class="pg">${H}<p class="kick sm">Develop</p><section><h3>${esc(o.title)}</h3><p>${esc(o.intro)}</p></section><ol class="mini">${o.steps.map(([l, t]) => `<li><b>${esc(l)}</b><span>${esc(t)}</span></li>`).join("")}</ol>
         ${c.scope?.length ? `<section class="scope-sec"><h3>Scope</h3><p class="scope-line">${c.scope.map(esc).join(" · ")}</p></section>` : ""}</div>`);
     }
     rest();
     const stats = c.facts?.length ? `<div class="stats">${c.facts.slice(0, 3).map(([n, l]) => `<div><b>${esc(n)}</b><span>${esc(l)}</span></div>`).join("")}</div>` : "";
     const pf = !stats && c.problems?.length ? `<ul class="pf">${c.problems.slice(0, 3).map(([p, f]) => `<li><span>${esc(p)}</span>${esc(f)}</li>`).join("")}</ul>` : "";
-    add(c.id, `<div class="pg">${H}<section><h3>The result</h3><p class="lead sm">${esc(c.outcome || c.myRole)}</p></section>${stats}${resultImg ? inl(resultImg) : pf}
+    add(c.id, `<div class="pg">${H}<p class="kick sm">Deliver</p><section><h3>The result</h3><p class="lead sm">${esc(c.outcome || c.myRole)}</p></section>${stats}${resultImg ? inl(resultImg) : pf}
       ${dl([["Platform", esc(c.platform)], ["Services", esc((c.services || []).join(", "))], ["Live", c.live ? `<a href="${esc(c.live)}" target="_blank" rel="noopener">${esc(c.live.replace(/^https?:\/\//, ""))} ↗</a>` : ""]])}</div>`);
   });
 
