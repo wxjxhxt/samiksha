@@ -432,3 +432,16 @@ section+section,.pg>section+section{margin-top:var(--gap-sec)}
 /* thin dark border on every screenshot and preview card */
 .sf img,.fg img,.grid img,.feat img,.csl img,.upnext,.doc img{box-shadow:0 0 0 1px rgba(20,22,28,.55),0 8px 20px -12px rgba(28,36,52,.3)!important}
 .upnext img{box-shadow:none!important;border-bottom:1px solid rgba(20,22,28,.35)}
+/* paired screens fill their column, top-aligned like screens on other pages */
+.duo{flex:none;min-height:0;align-items:start}
+.duo .sf{display:block;height:auto}
+.duo .sf .zoom{display:block;width:100%;height:auto;flex:none}
+.duo .sf img{display:block;width:100%;height:auto;max-height:none;object-fit:contain}
+.foot{flex-wrap:nowrap;padding-top:2.4cqw}
+.foot .chips{flex-wrap:nowrap;min-width:0}
+.foot .nextp{flex:none;white-space:nowrap}
+.pg.wk{--gap-sec:3cqw}
+.pg.wk section+section{margin-top:var(--gap-sec)}
+.pg.wk .foot{margin-bottom:2.6cqw}
+.foot .chips em{white-space:nowrap}
+.foot .chips{gap:1.2cqw}

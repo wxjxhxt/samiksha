@@ -117,7 +117,7 @@
     add(c.id, `<div class="pg">${H}<div class="open"><h2>${esc(c.tagline)}</h2><p class="lead">${esc(c.summary)}</p></div>${fig(next())}
       ${dl([["Client", esc(c.client)], ["Role", esc(c.role)], ["Services", esc((c.services || []).join(", "))], ["Live", c.live ? `<a href="${esc(c.live)}" target="_blank" rel="noopener">${esc(c.live.replace(/^https?:\/\//, ""))} ↗</a>` : ""]])}</div>`);
     const chips = c.brand?.colors?.length ? `<div class="chips">${c.brand.colors.map(([n, hx]) => `<span title="${esc(n)} ${esc(hx)}" style="background:${esc(hx)}"></span>`).join("")}<em>Brand colours</em></div>` : "";
-    add(c.id, `<div class="pg">${H}<section><h3>What I did</h3><p>${esc(c.myRole)}</p></section>
+    add(c.id, `<div class="pg wk">${H}<section><h3>What I did</h3><p>${esc(c.myRole)}</p></section>
       ${c.approach?.length ? `<section><h3>The idea</h3><ol class="steps two">${c.approach.slice(0, 4).map(a => `<li><span><b>${esc(a.t)}</b>${esc(a.d)}</span></li>`).join("")}</ol></section>` : ""}
       <div class="duo">${imgs.slice(k, k + 2).map(im => fig(im).replace('class="sf inl"', 'class="sf"')).join("")}</div>
       <div class="foot">${chips}${nx ? `<button class="nextp" data-proj="${esc(nx.id)}">Next: ${esc(nx.name)} →</button>` : `<button class="nextp" data-go="cases">Next: the case studies →</button>`}</div></div>`);
