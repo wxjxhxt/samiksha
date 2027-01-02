@@ -217,7 +217,7 @@
     : { stand: "center", look: "left", size: "tiny", framing: "wide" };
   let guide = null, said = "";
   try {
-    if (window.SoftCharacter) guide = SoftCharacter.mount($("#stage"), Object.assign({
+    if (window.SoftCharacter && !matchMedia("(max-width: 760px)").matches) guide = SoftCharacter.mount($("#stage"), Object.assign({
       says: "", followCues: false, bubbleLayer: true, thoughts: "drift", smile: false,
       sky: "#EBCDE8", skyWarm: "#E6D3F4", thoughtColors: ["#9FE0AC", "#FADB79", "#9DB6FF", "#FFB489", "#D9ADF2"],
       character: { eyes: true, eyeColor: "#1F1A2B", body: "#A3AEF2", bodyLight: "#ECDDF4", glow: "#F26A4F", glowHalo: "#F3A0BE", softness: 25 },
@@ -239,9 +239,9 @@
   };
 
   /* ---------- the binder ---------- */
-  const book = $("#book"), L = $("#L"), R = $("#R"), tabs = $("#tabs"), where = $("#where"), cover = $("#cover");
+  const book = $("#book"), L = $("#L"), R = $("#R"), tabs = $("#tabs"), where = $("#where"), cover = $("#cover"), back = $("#backcover"), sheet = $("#sheet"), menuBtn = $("#menu");
   const single = () => matchMedia("(max-width: 760px)").matches;
-  let cur = 0, open = false, busy = false; // cur = page index (left page of spread on desktop)
+  let cur = 0, open = false, busy = false, atBack = false; // cur = page index (left page of spread on desktop)
 
   const pageHTML = i => {
     if (i < 0 || i >= pages.length) return "";
@@ -264,7 +264,7 @@
     else { const l = cur - (cur % 2); L.innerHTML = pageHTML(l); R.innerHTML = pageHTML(l + 1); }
     const right = single() ? cur : cur - (cur % 2) + 1;
     tabs.innerHTML = sections.map((s, k) => `<button class="tab ${s.start <= right - (single() ? 0 : 1) ? "left" : "right"} ${secOf(cur) === s ? "on" : ""}" style="--k:${k};--n:${sections.length}" data-page="${s.start}"><span>${esc(s.name)}</span></button>`).join("");
-    where.textContent = open ? label(cur) : "Open the cover";
+    where.textContent = atBack ? "The end" : open ? label(cur) : "Open the cover";
     say(lineFor(cur));
     document.title = open && secOf(cur) ? `${secOf(cur).name} · ${me.name}` : `${me.name} · ${me.role}`;
   };
@@ -302,33 +302,69 @@
     cur = to; where.textContent = label(to); say(lineFor(to)); sync();
   };
   const sync = () => history.replaceState(null, "", cur === 0 ? location.pathname : "#p" + cur);
-  const step = d => { if (!open) return openCover(); flip(single() ? cur + d : cur - (cur % 2) + d * 2, d); };
+  const lastStart = () => single() ? pages.length - 1 : (pages.length - 1) - ((pages.length - 1) % 2);
+  const step = d => {
+    if (busy) return;
+    if (atBack) { if (d < 0) openBack(); return; }
+    if (!open) { if (d > 0) openCover(); return; }
+    const from = single() ? cur : cur - (cur % 2);
+    if (d < 0 && from === 0) return closeCover();
+    if (d > 0 && from >= lastStart()) return closeBack();
+    flip(single() ? cur + d : cur - (cur % 2) + d * 2, d);
+  };
+  // close to the front cover (from page 1) or the back cover (after the last page)
+  const closeCover = () => {
+    open = false; busy = true;
+    cover.hidden = false; cover.classList.remove("opening");
+    document.documentElement.classList.remove("opened");
+    if (!reduce) { cover.classList.add("closing"); setTimeout(() => { cover.classList.remove("closing"); busy = false; }, 900); } else busy = false;
+    cur = 0; paint(); history.replaceState(null, "", location.pathname);
+  };
+  const closeBack = () => {
+    atBack = true; busy = true;
+    back.hidden = false; back.classList.remove("opening");
+    document.documentElement.classList.add("atback");
+    if (!reduce) { back.classList.add("closing"); setTimeout(() => { back.classList.remove("closing"); busy = false; }, 900); } else busy = false;
+    paint(); history.replaceState(null, "", "#end");
+  };
+  const openBack = () => {
+    atBack = false; document.documentElement.classList.remove("atback");
+    if (!reduce) { back.classList.add("opening"); busy = true; setTimeout(() => { back.hidden = true; back.classList.remove("opening"); busy = false; }, 900); } else back.hidden = true;
+    paint(); sync();
+  };
 
   const openCover = (to = 0) => {
+    if (atBack) { atBack = false; document.documentElement.classList.remove("atback"); back.hidden = true; }
     if (open) return flip(to);
     open = true; cur = Math.max(0, to); if (!single()) cur -= cur % 2;
     document.documentElement.classList.add("opened");
     paint();
-    if (!reduce) { cover.classList.add("opening"); setTimeout(() => cover.hidden = true, 1000); } else cover.hidden = true;
+    cover.classList.remove("closing"); if (!reduce) { cover.classList.add("opening"); setTimeout(() => { if (open) cover.hidden = true; }, 1000); } else cover.hidden = true;
     sync();
   };
 
   /* ---------- events ---------- */
   document.addEventListener("click", ev => {
-    const t = ev.target.closest("[data-page],[data-go],[data-proj],[data-zoom],#prev,#next,#cover");
+    if (ev.target.closest("#menu")) { toggleMenu(); return; }
+    if (!sheet.hidden && !ev.target.closest("#sheet")) toggleMenu(false);
+    const t = ev.target.closest("[data-page],[data-go],[data-proj],[data-zoom],#prev,#next,#cover,#backcover");
+    if (t && t.closest("#sheet")) toggleMenu(false);
     if (!t) {
       const pg = ev.target.closest(".page"); if (!pg || ev.target.closest("a,button") || single()) return;
       step(pg.classList.contains("r") ? 1 : -1); return;
     }
     if (t.id === "cover") openCover();
+    else if (t.id === "backcover") openBack();
     else if (t.id === "prev") step(-1);
     else if (t.id === "next") step(1);
     else if (t.dataset.zoom) zoom(t.dataset.zoom, t.dataset.cap);
     else if (t.dataset.proj) { const to = subStart[t.dataset.proj] ?? projectsAt; open ? flip(to) : openCover(to); }
-    else if (t.dataset.go) { ev.preventDefault(); const to = { projects: worksAt, works: worksAt, work: worksAt, cases: casesAt, about: aboutAt, contact: contactAt, resume: resumeAt }[t.dataset.go] ?? 0; open ? flip(to) : openCover(to); }
+    else if (t.dataset.go) { ev.preventDefault(); if (t.dataset.go === "home") { if (atBack) { atBack = false; document.documentElement.classList.remove("atback"); back.hidden = true; } if (open) closeCover(); return; }
+      const to = { projects: worksAt, works: worksAt, work: worksAt, cases: casesAt, about: aboutAt, contact: contactAt, resume: resumeAt }[t.dataset.go] ?? 0; open ? flip(to) : openCover(to); }
     else openCover(+t.dataset.page);
   });
   document.addEventListener("keydown", ev => {
+    if (!sheet.hidden && ev.key === "Escape") { toggleMenu(false); menuBtn.focus(); return; }
     if (!lb.hidden) { if (ev.key === "Escape") closeZoom(); return; }
     if (ev.key === "ArrowRight") step(1);
     else if (ev.key === "ArrowLeft") step(-1);
@@ -339,6 +375,12 @@
   book.addEventListener("touchend", e => { const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4) step(dx < 0 ? 1 : -1); }, { passive: true });
   let wasSingle = single();
   addEventListener("resize", () => { if (single() !== wasSingle) { wasSingle = single(); if (!wasSingle) cur -= cur % 2; guide?.set(guideLook()); paint(); } });
+
+  /* phone menu: a sheet of sections just above the page-turn pill */
+  const toggleMenu = on => {
+    on = on ?? sheet.hidden; sheet.hidden = !on; menuBtn.setAttribute("aria-expanded", on);
+    if (on) { const s = secOf(cur); sheet.querySelectorAll("a").forEach(a => a.classList.toggle("on", open && !!s && a.dataset.go === ({ works: "works", cases: "cases", about: "about", contact: "contact", resume: "resume" })[s.id])); sheet.querySelector("a")?.focus(); }
+  };
 
   /* zoom */
   const lb = $("#lightbox");

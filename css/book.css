@@ -445,3 +445,49 @@ section+section,.pg>section+section{margin-top:var(--gap-sec)}
 .pg.wk .foot{margin-bottom:2.6cqw}
 .foot .chips em{white-space:nowrap}
 .foot .chips{gap:1.2cqw}
+
+/* closing the book: front cover turns back, back cover closes from the left */
+.cover.closing{animation:coverClose .85s cubic-bezier(.4,0,.2,1) both}
+@keyframes coverClose{0%{transform:rotateY(-178deg);opacity:0}25%{opacity:1}100%{transform:rotateY(0)}}
+.backcover{position:absolute;top:0;left:0;width:calc(var(--pw) + var(--bp) + 8px);height:100%;z-index:40;border-radius:12px 6px 6px 12px;background:linear-gradient(160deg,#f6dcef 0%,#e9dcf8 55%,#d9e4fb 100%);border:1px solid rgba(255,255,255,.95);box-shadow:0 1px 0 #fff inset,0 40px 70px -34px rgba(28,36,52,.4),0 6px 18px rgba(28,36,52,.08);transform-origin:100% 50%;cursor:pointer;text-align:left;overflow:hidden}
+.backcover[hidden]{display:none}
+.backcover::before{content:"";position:absolute;inset:0;background:radial-gradient(40% 30% at 22% 30%,rgba(255,255,255,.7),transparent 70%),radial-gradient(45% 35% at 80% 75%,rgba(255,196,170,.45),transparent 70%);pointer-events:none}
+.backcover.closing{animation:backClose .85s cubic-bezier(.4,0,.2,1) both}
+.backcover.opening{animation:backOpen .85s cubic-bezier(.6,.05,.2,1) forwards;pointer-events:none}
+@keyframes backClose{0%{transform:rotateY(178deg);opacity:0}25%{opacity:1}100%{transform:rotateY(0)}}
+@keyframes backOpen{0%{transform:rotateY(0)}75%{opacity:1}100%{transform:rotateY(178deg);opacity:0}}
+.bc-label{position:absolute;left:10%;right:10%;bottom:12%;display:block;color:#3a2f4a}
+.bc-label em{display:block;font:500 calc(var(--pw) * .065)/1 Caveat,cursive}
+.bc-label b{display:block;font-size:calc(var(--pw) * .11);font-weight:600;letter-spacing:-.045em;line-height:1.05}
+.bc-label small{display:block;margin-top:1.2em;font-size:13px;color:#6b6178}
+html.atback .book{transform:translateX(calc((var(--pw) + var(--sp)) / 2))}
+html.atback .board{clip-path:inset(0 calc(var(--bp) + var(--pw) + var(--sp) / 2) 0 0 round 10px)}
+html.atback .rh,html.atback .tabs{opacity:0;pointer-events:none}
+.rh,.book{transition:opacity .6s .2s,transform .6s cubic-bezier(.4,0,.2,1)}
+
+/* phone menu button and sheet (hidden on desktop) */
+.menu-btn{display:none!important}
+.sheet{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:60;width:min(320px,calc(100vw - 32px));padding:10px;border-radius:20px;background:rgba(250,251,252,.96);border:1px solid rgba(20,30,50,.08);box-shadow:0 24px 50px -20px rgba(28,36,52,.4);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.sheet[hidden]{display:none}
+.sheet p{margin:4px 12px 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.sheet nav{display:grid}
+.sheet a{display:flex;align-items:center;min-height:48px;padding:0 14px;border-radius:12px;font-size:17px;font-weight:600;color:var(--ink);text-decoration:none}
+.sheet a:active,.sheet a:focus-visible{background:rgba(20,30,50,.06);outline:none}
+.sheet a.on{background:rgba(20,30,50,.07)}
+.sheet a.on::after{content:"";margin-left:auto;width:7px;height:7px;border-radius:50%;background:var(--ink)}
+.sheet a:last-child{font-weight:500;color:var(--mute);border-top:1px solid rgba(20,30,50,.08);border-radius:0 0 12px 12px;margin-top:4px}
+
+@media (max-width:760px){
+  .stage{display:none}
+  .top nav{display:none}
+  .menu-btn{display:grid!important;margin-left:2px;background:rgba(20,30,50,.06)}
+  #where{min-width:0;flex:1;font-size:13px}
+  .pill{width:min(360px,calc(100vw - 28px));bottom:max(16px,env(safe-area-inset-bottom))}
+  :root{--pw:min(calc(100vw - 52px),calc((100svh - 190px) / 1.38))}
+  .desk{place-items:start center}
+  html.atback .book{transform:none}
+  .backcover{left:16px;width:calc(var(--pw) + var(--bp) * 2);transform-origin:0 50%}
+  @keyframes backClose{0%{transform:rotateY(-178deg);opacity:0}25%{opacity:1}100%{transform:rotateY(0)}}
+  @keyframes backOpen{0%{transform:rotateY(0)}75%{opacity:1}100%{transform:rotateY(-178deg);opacity:0}}
+}
+@media (max-width:760px){.desk{place-items:center;padding:60px 12px 84px}}

@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=Caveat:wght@500..700&family=Schibsted+Grotesk:wght@600&family=Hanken+Grotesk:wght@400&family=Fraunces:wght@500&display=swap">
-<link rel="stylesheet" href="css/book.css?v=1798895923">
+<link rel="stylesheet" href="css/book.css?v=1798897977">
 </head>
 <body>
 <div class="stage" id="stage" aria-hidden="true"></div>
@@ -33,19 +33,25 @@
       <span class="cover-photo"><img id="cover-photo" alt=""></span>
       <span class="cover-rings" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
     </button>
+    <button class="backcover" id="backcover" hidden aria-label="Back cover. Open the last page again">
+      <span class="bc-label"><em>thanks for reading,</em><b>Samiksha</b><small>Tap to open the book again</small></span>
+    </button>
   </div>
 </main>
+
+<div class="sheet" id="sheet" hidden><p>Go to</p><nav aria-label="Sections"><a href="#work" data-go="works">Work</a><a href="#case-studies" data-go="cases">Case studies</a><a href="#about" data-go="about">About</a><a href="#contact" data-go="contact">Contact</a><a href="#resume" data-go="resume">Resume</a><a href="#" data-go="home">Front cover</a></nav></div>
 
 <div class="pill" role="group" aria-label="Turn the page">
   <button id="prev" aria-label="Previous page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
   <span id="where" aria-live="polite">Open the cover</span>
   <button id="next" aria-label="Next page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  <button id="menu" class="menu-btn" aria-label="Sections menu" aria-expanded="false" aria-controls="sheet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 </div>
 
 <div class="lightbox" id="lightbox" hidden><button aria-label="Close">✕</button><img alt=""><p></p></div>
 
-<script src="js/content.js?v=1798895923"></script>
-<script src="js/character.js?v=1798895923"></script>
-<script src="js/book.js?v=1798895923"></script>
+<script src="js/content.js?v=1798897977"></script>
+<script src="js/character.js?v=1798897977"></script>
+<script src="js/book.js?v=1798897977"></script>
 </body>
 </html>
