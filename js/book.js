@@ -88,7 +88,8 @@
     }
     add(c.id, `<div class="pg">${H}<p class="kick sm">Develop</p><section><h3>My role</h3><p>${esc(c.myRole)}</p></section>
       ${c.approach?.length ? `<section><h3>The idea</h3><ol class="steps">${c.approach.slice(0, 4).map(a => `<li><span><b>${esc(a.t)}</b>${esc(a.d)}</span></li>`).join("")}</ol></section>` : ""}
-      ${(imgs.length - k) % 2 === 1 ? inl(next()) : ""}</div>`);
+</div>`);
+    const extraImg = (imgs.length - k) % 2 === 1 ? next() : null;
     if (c.onboarding) {
       const o = c.onboarding;
       add(c.id, `<div class="pg">${H}<p class="kick sm">Develop</p><section><h3>${esc(o.title)}</h3><p>${esc(o.intro)}</p></section><ol class="mini">${o.steps.map(([l, t]) => `<li><b>${esc(l)}</b><span>${esc(t)}</span></li>`).join("")}</ol>
@@ -97,7 +98,7 @@
     rest();
     const stats = c.facts?.length ? `<div class="stats">${c.facts.slice(0, 3).map(([n, l]) => `<div><b>${esc(n)}</b><span>${esc(l)}</span></div>`).join("")}</div>` : "";
     const pf = !stats && c.problems?.length ? `<ul class="pf">${c.problems.slice(0, 3).map(([p, f]) => `<li><span>${esc(p)}</span>${esc(f)}</li>`).join("")}</ul>` : "";
-    add(c.id, `<div class="pg">${H}<p class="kick sm">Deliver</p><section><h3>The result</h3><p class="lead sm">${esc(c.outcome || c.myRole)}</p></section>${stats}${resultImg ? inl(resultImg) : pf}
+    add(c.id, `<div class="pg">${H}<p class="kick sm">Deliver</p><section><h3>The result</h3><p class="lead sm">${esc(c.outcome || c.myRole)}</p></section>${stats}${extraImg && resultImg ? `<div class="duo">${[extraImg, resultImg].map(shotFig).join("")}</div>` : resultImg ? inl(resultImg) : pf}
       ${dl([["Platform", esc(c.platform)], ["Services", esc((c.services || []).join(", "))], ["Live", c.live ? `<a href="${esc(c.live)}" target="_blank" rel="noopener">${esc(c.live.replace(/^https?:\/\//, ""))} ↗</a>` : ""]])}</div>`);
     curSub = null;
   };
@@ -179,7 +180,7 @@
     ["Test", "Check the flows with the people involved and fix what slows them down."],
     ["Design system and handoff", "Reusable components, states and specs, so the build matches the design."]
   ];
-  add("process", `<div class="pg">${head("Process", "How I design")}<div class="open"><h2 class="big">How I<br>design</h2><p class="lead sm">${esc(me.intro.split(". ").slice(1).join(". "))}</p></div>
+  add("process", `<div class="pg">${head("Process", "How I design")}<div class="open"><h2>How I design</h2><p class="lead sm">${esc(me.intro.split(". ").slice(1).join(". "))}</p></div>
     <ol class="steps proc">${steps.slice(0, 3).map(([t, d]) => `<li><span><b>${esc(t)}</b>${esc(d)}</span></li>`).join("")}</ol></div>`);
   add("process", `<div class="pg fill">${head("Process", "How I design")}<ol class="steps proc" start="4">${steps.slice(3).map(([t, d]) => `<li><span><b>${esc(t)}</b>${esc(d)}</span></li>`).join("")}</ol>
     <section class="tools-sec"><h3>Tools</h3>${dl(P.tools.map(t => [t.name, esc(t.use)]))}</section></div>`);

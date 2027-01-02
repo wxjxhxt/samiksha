@@ -428,3 +428,7 @@ section+section,.pg>section+section{margin-top:var(--gap-sec)}
 .pg.fill .meta{font-size:var(--fs-body)}
 .ux{--gap-sec:3.4cqw}
 .ux .pains{gap:1.4cqw}
+
+/* thin dark border on every screenshot and preview card */
+.sf img,.fg img,.grid img,.feat img,.csl img,.upnext,.doc img{box-shadow:0 0 0 1px rgba(20,22,28,.55),0 8px 20px -12px rgba(28,36,52,.3)!important}
+.upnext img{box-shadow:none!important;border-bottom:1px solid rgba(20,22,28,.35)}
